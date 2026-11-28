@@ -274,8 +274,8 @@ export class EmpresaAlbumes implements OnInit {
       imagenUrl: img.imagenUrl,
       rareza: rarezaDesdeNombre(img.rareza),
       categoria: 'gastronomia',
-      atributoIzquierdo: img.poder ?? 10,
-      atributoDerecho: img.costeTicket ?? img.costoCupon ?? 10,
+      atributoIzquierdo: img.costeTicket ?? img.costoCupon ?? 10,
+      atributoDerecho: img.poder ?? 10,
       obtenida: true,
     }));
   });

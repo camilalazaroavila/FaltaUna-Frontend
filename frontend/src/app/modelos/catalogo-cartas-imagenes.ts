@@ -1,5 +1,12 @@
 import type { CategoriaCarta } from '@modelos/carta.model';
 import { CATEGORIA_POR_DEFECTO, categoriaCartaDesdeNombre } from '@modelos/carta.model';
+
+/** URL base de Cloudinary con transformaciones optimizadas para las 24 cartas de Falta Una (Jaime). */
+export const BASE_URL_CARTAS_FALTA_UNA =
+  'https://res.cloudinary.com/w0uxy0vd/image/upload/f_auto,q_auto,w_600,c_limit/faltauna/cartas';
+
+const urlFaltaUna = (slug: string) => `${BASE_URL_CARTAS_FALTA_UNA}/${slug}`;
+
 /** Diccionario de URLs activas de Cloudinary por nombre normalizado de carta (fallback). */
 export const FOTOS_CARTAS_CATALOGO: Readonly<Record<string, string>> = {
   'aura aviator': 'https://res.cloudinary.com/w0uxy0vd/image/upload/v1792782661/AURA_Aviator_Anteojos_de_Sol.jpg',
@@ -211,6 +218,38 @@ export const FOTOS_CARTAS_CATALOGO: Readonly<Record<string, string>> = {
   'pedal de efectos overdrive': 'https://res.cloudinary.com/w0uxy0vd/image/upload/v1793039455/Pedal_de_Efectos_Overdrive.jpg',
   'afinador y metronomo digital': 'https://res.cloudinary.com/w0uxy0vd/image/upload/v1793039455/Afinador_y_Metr%C3%B3nomo_Digital.jpg',
   'baquetas de bateria 5a': 'https://res.cloudinary.com/w0uxy0vd/image/upload/v1793039456/Baquetas_de_Bater%C3%ADa_5A.jpg',
+  // Falta Una (Jaime) - URLs construidas desde BASE_URL_CARTAS_FALTA_UNA
+  'amor al mazo': urlFaltaUna('amor-al-mazo'),
+  'plata y verguenza': urlFaltaUna('plata-y-verguenza'),
+  'plata y vergüenza': urlFaltaUna('plata-y-verguenza'),
+  'te de burbujas': urlFaltaUna('te-de-burbujas'),
+  'té de burbujas': urlFaltaUna('te-de-burbujas'),
+  '5 minutos mas': urlFaltaUna('5-minutos-mas'),
+  '5 minutos más': urlFaltaUna('5-minutos-mas'),
+  'disciplina gym': urlFaltaUna('disciplina-gym'),
+  'buscando wi-fi': urlFaltaUna('buscando-wi-fi'),
+  're piolita': urlFaltaUna('re-piolita'),
+  'buenos dias': urlFaltaUna('buenos-dias'),
+  'buenos días': urlFaltaUna('buenos-dias'),
+  'fan de los sobres': urlFaltaUna('fan-de-los-sobres'),
+  'ojo de coleccionista': urlFaltaUna('ojo-de-coleccionista'),
+  'jaime banana': urlFaltaUna('jaime-banana'),
+  'existo y alcanza': urlFaltaUna('existo-y-alcanza'),
+  'manana otro dia': urlFaltaUna('manana-otro-dia'),
+  'mañana otro día': urlFaltaUna('manana-otro-dia'),
+  'modo dev': urlFaltaUna('modo-dev'),
+  'nao nao': urlFaltaUna('nao-nao'),
+  'soy unico': urlFaltaUna('soy-unico'),
+  'soy único': urlFaltaUna('soy-unico'),
+  'six de mi seven': urlFaltaUna('six-de-mi-seven'),
+  'skibidi no': urlFaltaUna('skibidi-no'),
+  'somos falta': urlFaltaUna('somos-falta'),
+  'en mi cabeza': urlFaltaUna('en-mi-cabeza'),
+  'bajon hamburguesa': urlFaltaUna('bajon-hamburguesa'),
+  'bajón hamburguesa': urlFaltaUna('bajon-hamburguesa'),
+  'papas fritas': urlFaltaUna('papas-fritas'),
+  'zapas facheras': urlFaltaUna('zapas-facheras'),
+  'jaime gamer': urlFaltaUna('jaime-gamer'),
 };
 
 /** Marcas eliminadas del catálogo que no deben exponer cartas ni sobres. */
@@ -584,6 +623,38 @@ export const CATEGORIAS_CARTAS_CATALOGO: Readonly<Record<string, CategoriaCarta>
   'bust shake frutilla': 'gastronomia',
   'doble cuarto bust': 'gastronomia',
   'bust apple pie': 'gastronomia',
+  // Falta Una (Jaime)
+  'amor al mazo': 'tecnologia',
+  'plata y verguenza': 'tecnologia',
+  'plata y vergüenza': 'tecnologia',
+  'te de burbujas': 'tecnologia',
+  'té de burbujas': 'tecnologia',
+  '5 minutos mas': 'tecnologia',
+  '5 minutos más': 'tecnologia',
+  'disciplina gym': 'tecnologia',
+  'buscando wi-fi': 'tecnologia',
+  're piolita': 'tecnologia',
+  'buenos dias': 'tecnologia',
+  'buenos días': 'tecnologia',
+  'fan de los sobres': 'tecnologia',
+  'ojo de coleccionista': 'tecnologia',
+  'jaime banana': 'tecnologia',
+  'existo y alcanza': 'tecnologia',
+  'manana otro dia': 'tecnologia',
+  'mañana otro día': 'tecnologia',
+  'modo dev': 'tecnologia',
+  'nao nao': 'tecnologia',
+  'soy unico': 'tecnologia',
+  'soy único': 'tecnologia',
+  'six de mi seven': 'tecnologia',
+  'skibidi no': 'tecnologia',
+  'somos falta': 'tecnologia',
+  'en mi cabeza': 'tecnologia',
+  'bajon hamburguesa': 'tecnologia',
+  'bajón hamburguesa': 'tecnologia',
+  'papas fritas': 'tecnologia',
+  'zapas facheras': 'tecnologia',
+  'jaime gamer': 'tecnologia',
 };
 
 
