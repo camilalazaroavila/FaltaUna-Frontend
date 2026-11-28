@@ -103,8 +103,8 @@ export function cartaAlbumACarta(carta: CartaAlbum): Carta {
     imagenUrl: carta.imagenUrl,
     rareza: carta.rareza,
     categoria: carta.categoria,
-    atributoIzquierdo: carta.poder,
-    atributoDerecho: carta.costeTicket ?? carta.costoCupon,
+    atributoIzquierdo: carta.costeTicket ?? carta.costoCupon,
+    atributoDerecho: carta.poder,
     cantidad: carta.cantidad,
     obtenida: carta.obtenida,
   };
