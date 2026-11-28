@@ -808,8 +808,11 @@ export class FlujoAperturaSobres {
           imagenUrl: imagenResuelta,
           rareza: rarezaDesdeNombre(cartaBackend.rareza),
           categoria: categoriaCartaDesdeNombre(cartaBackend.categoria),
-          atributoIzquierdo: cartaBackend.poder ?? 0,
-          atributoDerecho: (cartaBackend as { costeTicket?: number | null }).costeTicket ?? cartaBackend.costoMana ?? 0,
+          atributoIzquierdo:
+            (cartaBackend as { costeTicket?: number | null }).costeTicket ??
+            cartaBackend.costoMana ??
+            0,
+          atributoDerecho: cartaBackend.poder ?? 0,
           obtenida: true,
         });
       }
@@ -838,9 +841,9 @@ export class FlujoAperturaSobres {
           cantidad: 1,
           imagenUrl: reemplazo.imagenUrl,
           rareza: reemplazo.rareza,
-          poder: reemplazo.atributoIzquierdo,
-          costeTicket: reemplazo.atributoDerecho,
-          costoMana: reemplazo.atributoDerecho,
+          poder: reemplazo.atributoDerecho,
+          costeTicket: reemplazo.atributoIzquierdo,
+          costoMana: reemplazo.atributoIzquierdo,
           categoria: reemplazo.categoria,
         });
       }
