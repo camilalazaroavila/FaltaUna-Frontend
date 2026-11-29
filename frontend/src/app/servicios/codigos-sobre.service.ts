@@ -6,6 +6,7 @@ import {
     CanjearCodigoSobreSolicitud,
     CodigoSobreApi,
     CodigoSobreGenerado,
+    EmpleadoMarcaInfo,
 } from '@modelos/codigo-sobre.model';
 
 /**
@@ -31,6 +32,11 @@ export class CodigosSobreService {
                 duracionSegundos: respuesta.segundosRestantes,
             })),
         );
+    }
+
+    /** Rol Empleado: obtiene la marca y el nombre del empleado actual. */
+    obtenerMiMarca(): Observable<EmpleadoMarcaInfo> {
+        return this.api.get<EmpleadoMarcaInfo>('CodigosSobre/mi-marca');
     }
 
     /** Rol Usuario: canjea el contenido del QR o el código corto tipeado. */
