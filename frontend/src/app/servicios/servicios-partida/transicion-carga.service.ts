@@ -1,16 +1,16 @@
-import { Injectable, inject } from '@angular/core';
-import { Observable, delay } from 'rxjs';
-import { ModoJuego } from '@app/modelos/modo-juego.model';
-import { EmparejamientoService } from '@servicios/emparejamiento.service';
+import { Injectable, inject } from "@angular/core";
+import { Observable, delay } from "rxjs";
+import { ModoJuego } from "@app/modelos/modo-juego.model";
+import { EmparejamientoService } from "@servicios/emparejamiento.service";
 
 /**
  * Tiempo adicional tras completarse `EmparejamientoService` para que el jugador
  * alcance a ver el estado final ("Partida lista" / "Jugador encontrado") antes
  * de entrar al tablero.
  */
-export const PAUSA_CONFIRMACION_CARGA_MS = 1500;
+export const PAUSA_CONFIRMACION_CARGA_MS = 1700;
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ providedIn: "root" })
 export class TransicionCargaService {
   private readonly emparejamiento = inject(EmparejamientoService);
 
