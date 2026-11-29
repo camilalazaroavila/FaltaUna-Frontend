@@ -1,4 +1,4 @@
-import {
+  import {
   ChangeDetectionStrategy,
   Component,
   HostListener,
@@ -16,7 +16,11 @@ import { TarjetaAlbum } from "@compartidos/componentes/cartas/tarjeta-album/tarj
 import { TarjetaKpi } from "@compartidos/componentes/empresa/tarjeta-kpi/tarjeta-kpi";
 import { Esqueleto } from "@compartidos/componentes/feedback/esqueleto/esqueleto";
 import type { Carta, RarezaCarta } from "@modelos/carta.model";
-import { ETIQUETA_RAREZA, rarezaDesdeNombre } from "@modelos/carta.model";
+import {
+  categoriaCartaDesdeNombre,
+  ETIQUETA_RAREZA,
+  rarezaDesdeNombre,
+} from "@modelos/carta.model";
 import { PLANES, type Plan } from "@modelos/plan.model";
 import { AlbumBorrador } from "@servicios/album-borrador.service";
 import { AlbumesService } from "@servicios/albumes.service";
@@ -273,7 +277,7 @@ export class EmpresaAlbumes implements OnInit {
       nombre: img.descripcion || `${coleccionBackend.nombre} #${idx + 1}`,
       imagenUrl: img.imagenUrl,
       rareza: rarezaDesdeNombre(img.rareza),
-      categoria: "gastronomia",
+      categoria: categoriaCartaDesdeNombre(coleccionBackend.categoriaNombre),
       atributoIzquierdo: img.poder ?? 10,
       atributoDerecho: img.costeTicket ?? img.costoCupon ?? 10,
       obtenida: true,
