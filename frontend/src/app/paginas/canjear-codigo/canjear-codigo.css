@@ -1,0 +1,7 @@
+.pagina-canjear-codigo {
+  background-image: url('/imagenes/fondos/fondo-canje-qr.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 100dvh;
+}

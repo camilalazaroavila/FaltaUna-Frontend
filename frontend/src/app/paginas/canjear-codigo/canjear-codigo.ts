@@ -3,6 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Header } from '@compartidos/componentes/layout/header/header';
 import { LectorQr } from '@compartidos/componentes/usuario/lector-qr/lector-qr';
+import { Caja } from '@compartidos/componentes/contenedor/caja/caja';
+import { Boton } from '@compartidos/componentes/controles/boton/boton';
 import { CodigosSobreService } from '@servicios/codigos-sobre.service';
 import { CanjeCodigoSobreRespuesta } from '@modelos/codigo-sobre.model';
 
@@ -22,8 +24,9 @@ type Resultado =
 @Component({
     selector: 'app-canjear-codigo',
     standalone: true,
-    imports: [RouterLink, Header, LectorQr],
+    imports: [RouterLink, Header, LectorQr, Caja, Boton],
     templateUrl: './canjear-codigo.html',
+    styleUrl: './canjear-codigo.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CanjearCodigo {

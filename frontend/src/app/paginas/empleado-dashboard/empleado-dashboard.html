@@ -1,15 +1,20 @@
 <div
-  class="relative flex min-h-dvh flex-col bg-fondo-app text-texto-primario"
+  class="relative flex min-h-dvh flex-col bg-fondo-app bg-[url('/imagenes/fondos/escanear%20QR.png')] bg-cover bg-center bg-no-repeat text-texto-primario"
 >
+  <!-- Overlay para garantizar excelente contraste y legibilidad sobre el fondo -->
+  <div class="pointer-events-none absolute inset-0 bg-black/20" aria-hidden="true"></div>
+
   <!-- Encabezado -->
-  <header class="w-full">
+  <header class="relative z-20 w-full">
     <div
-      class="m-3 flex items-center justify-between gap-3 rounded-md bg-marca-primaria px-3 py-2 text-marca-sobre-primaria shadow-md sm:m-5 sm:px-4 lg:rounded-2xl lg:px-8 lg:py-3"
+      class="m-3 flex items-center justify-between gap-3 rounded-xl bg-marca-primaria/95 px-3 py-2.5 text-marca-sobre-primaria shadow-md backdrop-blur-md sm:m-5 sm:px-5 sm:py-3 lg:rounded-2xl lg:px-8"
     >
+      <!-- Logo Falta Una -->
       <a routerLink="/empleado" class="flex shrink-0 items-center" aria-label="Falta Una">
-        <img [src]="urlLogo" alt="Falta Una" class="h-8 w-auto object-contain sm:h-9 lg:h-[75px]" />
+        <img [src]="urlLogo" alt="Falta Una" class="h-8 w-auto object-contain sm:h-9 lg:h-[70px]" />
       </a>
 
+      <!-- Menú de sesión / perfil -->
       <div class="relative shrink-0">
         <button
           type="button"
@@ -29,11 +34,14 @@
 
         @if (menuAbierto()) {
           <div
-            class="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-borde-default bg-fondo-superficie p-3 shadow-alta"
+            class="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-borde-default bg-fondo-superficie p-3.5 shadow-alta"
           >
             <p class="font-interfaz text-xs uppercase tracking-wide text-texto-apagado">Sesión activa</p>
-            <p class="mb-2 truncate border-b border-borde-default pb-2 font-titulo text-sm text-marca-primaria">
-              {{ authService.usuarioActual()?.nombreUsuario || 'Empleado' }}
+            <p class="truncate font-titulo text-sm text-marca-primaria">
+              {{ nombreEmpleado() }}
+            </p>
+            <p class="mb-2 truncate border-b border-borde-default pb-2 font-interfaz text-xs text-texto-secundario">
+              Marca: <span class="font-bold text-texto-primario">{{ nombreMarca() }}</span>
             </p>
             <button
               type="button"
@@ -48,51 +56,157 @@
     </div>
   </header>
 
-  <!-- Canje -->
-  <main class="flex flex-1 flex-col items-center justify-center gap-6 px-4 pb-16 text-center">
-    <h1 class="font-titulo text-3xl uppercase tracking-wide sm:text-5xl text-texto-primario">
-      Ingrese el token de canje
-    </h1>
+  <!-- Área Principal -->
+  <main class="relative z-10 flex flex-1 flex-col items-center justify-center gap-5 px-4 py-6 text-center sm:gap-6 sm:py-10">
+    <!-- Contenedor: Identificación de Marca (Logo Grande + Textos) y Botón Generar QR en la misma fila -->
+    <section
+      class="flex w-full max-w-lg flex-col gap-4 rounded-3xl border border-borde-default/80 bg-fondo-superficie/95 p-4 shadow-alta backdrop-blur-md transition sm:p-5"
+      aria-label="Información de marca y empleado"
+    >
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <!-- Info de la Marca (Logo grande + Nombre de marca y empleado) -->
+        <div class="flex items-center gap-4 min-w-0 w-full sm:w-auto">
+          <!-- Foto / Logo de la Marca (más grande) -->
+          @if (logoMarca(); as logo) {
+            <img
+              [src]="logo"
+              [alt]="nombreMarca()"
+              class="size-20 shrink-0 rounded-2xl border-2 border-borde-default bg-white object-contain p-1.5 shadow-sm sm:size-24"
+            />
+          } @else {
+            <div
+              class="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-marca-primaria font-titulo text-3xl font-black text-marca-sobre-primaria shadow-sm sm:size-24 sm:text-4xl"
+              aria-hidden="true"
+            >
+              {{ (nombreMarca() || 'M')[0] }}
+            </div>
+          }
 
-    <form class="flex w-full max-w-md flex-col items-center gap-6" (submit)="validar($event)">
-      <label for="codigo-canje" class="sr-only">Token de canje</label>
-      <input
-        id="codigo-canje"
-        type="text"
-        name="codigo"
-        autocomplete="off"
-        autocapitalize="characters"
-        spellcheck="false"
-        maxlength="100"
-        placeholder="Token del QR"
-        [value]="codigo()"
-        (input)="alEscribir($event)"
-        class="h-12 w-full rounded-pildora border-2 border-solid border-borde-default bg-fondo-superficie px-6 text-center font-interfaz text-lg font-black tracking-wide text-texto-primario outline-none placeholder:text-texto-secundario/40 focus-visible:border-marca-primaria focus-visible:ring-4 focus-visible:ring-marca-primaria/40"
-      />
+          <div class="min-w-0 flex-1 text-left">
+            <span class="inline-block rounded-md bg-marca-primaria/10 px-2.5 py-0.5 font-interfaz text-[11px] font-black uppercase tracking-wider text-marca-primaria">
+              Marca
+            </span>
+            <h2 class="truncate font-titulo text-xl font-black leading-tight text-texto-primario sm:text-2xl">
+              {{ nombreMarca() }}
+            </h2>
+            <p class="truncate font-interfaz text-xs sm:text-sm text-texto-secundario mt-0.5">
+              Empleado: <span class="font-bold text-texto-primario">{{ nombreEmpleado() }}</span>
+            </p>
+          </div>
+        </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-3">
+        <!-- Botón para generar QR de sobre: dentro del mismo contenedor, a la altura de la marca -->
         <button
-          type="submit"
-          [disabled]="!codigo() || enviando()"
-          class="inline-flex cursor-pointer items-center gap-2 rounded-pildora bg-marca-primaria px-8 py-3 font-interfaz text-base font-black uppercase text-marca-sobre-primaria shadow-baja transition hover:bg-marca-secundaria disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+          type="button"
+          (click)="abrirModalQr()"
+          class="inline-flex w-full sm:w-auto shrink-0 cursor-pointer items-center justify-center gap-2 rounded-pildora bg-emerald-600 px-5 py-3 font-interfaz text-xs sm:text-sm font-black uppercase text-white shadow-baja transition hover:bg-emerald-500 active:bg-emerald-700 active:scale-95 motion-reduce:transition-none"
+          aria-label="Abrir generador de código QR para sobre"
         >
-          {{ enviando() ? 'Validando…' : 'Validar' }}
-          <span aria-hidden="true"></span>
+          <svg
+            class="size-4 shrink-0 sm:size-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="5" height="5" x="3" y="3" rx="1" />
+            <rect width="5" height="5" x="16" y="3" rx="1" />
+            <rect width="5" height="5" x="3" y="16" rx="1" />
+            <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+            <path d="M21 21v.01" />
+            <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+            <path d="M3 12h.01" />
+            <path d="M12 3h.01" />
+            <path d="M12 16v.01" />
+            <path d="M16 12h1" />
+            <path d="M21 12v.01" />
+            <path d="M12 21v-1" />
+          </svg>
+          <span>Generar QR de sobre</span>
         </button>
       </div>
-    </form>
+    </section>
 
-    <!-- Lector QR: escanea el código del cupón con la cámara -->
-    <app-lector-qr (leido)="alLeerQr($event)" />
+    <!-- Tarjeta de Canje -->
+    <section
+      class="flex w-full max-w-lg flex-col items-center gap-5 rounded-3xl border border-borde-default/80 bg-fondo-superficie/95 p-5 shadow-alta backdrop-blur-md sm:gap-6 sm:p-8"
+      aria-labelledby="titulo-canje"
+    >
+      <h1 id="titulo-canje" class="font-titulo text-2xl uppercase tracking-wide text-texto-primario sm:text-3xl">
+        Ingrese el token de canje
+      </h1>
 
-    <!-- Regalar un sobre de la marca: genera el QR y el codigo para el cliente -->
-    <app-generador-codigo-sobre class="mt-6 flex w-full justify-center" />
+      <!-- Formulario: Token del QR + Botón VALIDAR al lado -->
+      <form class="w-full" (submit)="validar($event)">
+        <label for="codigo-canje" class="sr-only">Token de canje</label>
+
+        <!-- Fila horizontal: Input con Validar al lado -->
+        <div class="flex w-full items-center gap-2 sm:gap-3">
+          <input
+            id="codigo-canje"
+            type="text"
+            name="codigo"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            maxlength="100"
+            placeholder="Token del QR"
+            [value]="codigo()"
+            (input)="alEscribir($event)"
+            class="h-12 min-w-0 flex-1 rounded-pildora border-2 border-solid border-borde-default bg-fondo-elevado px-4 text-center font-interfaz text-base font-black tracking-wide text-texto-primario outline-none placeholder:text-texto-secundario/40 focus-visible:border-marca-primaria focus-visible:ring-4 focus-visible:ring-marca-primaria/30 sm:text-lg"
+          />
+
+          <button
+            type="submit"
+            [disabled]="!codigo() || enviando()"
+            class="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-pildora bg-marca-primaria px-4 font-interfaz text-sm font-black uppercase text-marca-sobre-primaria shadow-baja transition hover:bg-marca-secundaria disabled:cursor-not-allowed disabled:opacity-40 sm:px-6 sm:text-base motion-reduce:transition-none"
+          >
+            {{ enviando() ? 'Validando…' : 'Validar' }}
+          </button>
+        </div>
+      </form>
+
+      <!-- Botón Escanear con la cámara: abajo del input -->
+      <div class="flex w-full flex-col items-center border-t border-borde-default/60 pt-4">
+        <app-lector-qr (leido)="alLeerQr($event)" />
+      </div>
+    </section>
   </main>
 
-  <!-- Cupón validado: el empleado confirma el canje -->
+  <!-- Modal Popup: Regalar un sobre (Generar QR sin ocupar espacio a lo largo) -->
+  @if (modalQrAbierto()) {
+    <div
+      class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs transition-opacity"
+      (click)="cerrarModalQr()"
+      aria-hidden="true"
+    ></div>
+
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-regalar-sobre"
+      class="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-borde-default bg-fondo-superficie p-6 text-center text-texto-primario shadow-alta"
+    >
+      <button
+        type="button"
+        (click)="cerrarModalQr()"
+        aria-label="Cerrar modal"
+        class="absolute right-4 top-4 flex size-8 cursor-pointer items-center justify-center rounded-full bg-fondo-elevado text-texto-secundario transition hover:bg-error-fondo hover:text-error-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-borde-foco"
+      >
+        ✕
+      </button>
+
+      <app-generador-codigo-sobre class="flex w-full justify-center pt-2" />
+    </div>
+  }
+
+  <!-- Modal: Cupón validado (el empleado confirma el canje) -->
   @if (validacion(); as cupon) {
     <div
-      class="fixed inset-0 z-40 bg-fondo-app/70 backdrop-blur-xs"
+      class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs transition-opacity"
       (click)="cancelarValidacion()"
       aria-hidden="true"
     ></div>
@@ -101,13 +215,13 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="titulo-validacion"
-      class="fixed left-1/2 top-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-fondo-superficie p-6 text-center text-texto-primario shadow-alta"
+      class="fixed left-1/2 top-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-borde-default bg-fondo-superficie p-6 text-center text-texto-primario shadow-alta"
     >
       <button
         type="button"
         (click)="cancelarValidacion()"
         aria-label="Cerrar"
-        class="absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded-md bg-marca-primaria font-bold text-marca-sobre-primaria focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-borde-foco"
+        class="absolute right-4 top-4 flex size-8 cursor-pointer items-center justify-center rounded-full bg-fondo-elevado text-texto-secundario transition hover:bg-error-fondo hover:text-error-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-borde-foco"
       >
         ✕
       </button>
@@ -130,7 +244,7 @@
         <button
           type="button"
           (click)="confirmarCanje()"
-          class="cursor-pointer rounded-pildora bg-marca-primaria px-6 py-2 font-interfaz text-sm font-black uppercase text-marca-sobre-primaria transition hover:bg-marca-secundaria motion-reduce:transition-none"
+          class="cursor-pointer rounded-pildora bg-marca-primaria px-6 py-2.5 font-interfaz text-sm font-black uppercase text-marca-sobre-primaria shadow-baja transition hover:bg-marca-secundaria motion-reduce:transition-none"
         >
           Confirmar canje
         </button>
