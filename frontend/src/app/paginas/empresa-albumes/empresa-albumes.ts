@@ -6,23 +6,27 @@ import {
   computed,
   inject,
   signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
-import { NavigationEnd, Router, RouterLink } from '@angular/router';
-import { NgIcon } from '@ng-icons/core';
-import { CartaComponent } from '@compartidos/componentes/cartas/carta/carta';
-import { TarjetaAlbum } from '@compartidos/componentes/cartas/tarjeta-album/tarjeta-album';
-import { TarjetaKpi } from '@compartidos/componentes/empresa/tarjeta-kpi/tarjeta-kpi';
-import { Esqueleto } from '@compartidos/componentes/feedback/esqueleto/esqueleto';
-import type { Carta, RarezaCarta } from '@modelos/carta.model';
-import { ETIQUETA_RAREZA, rarezaDesdeNombre } from '@modelos/carta.model';
-import { PLANES, type Plan } from '@modelos/plan.model';
-import { AlbumBorrador } from '@servicios/album-borrador.service';
-import { AlbumesService } from '@servicios/albumes.service';
-import { PagosService } from '@servicios/pagos.service';
-import { SuscripcionEstado } from '@servicios/suscripcion-estado.service';
-import { AlbumRespuesta } from '@modelos/album.model';
+} from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { filter } from "rxjs";
+import { NavigationEnd, Router, RouterLink } from "@angular/router";
+import { NgIcon } from "@ng-icons/core";
+import { CartaComponent } from "@compartidos/componentes/cartas/carta/carta";
+import { TarjetaAlbum } from "@compartidos/componentes/cartas/tarjeta-album/tarjeta-album";
+import { TarjetaKpi } from "@compartidos/componentes/empresa/tarjeta-kpi/tarjeta-kpi";
+import { Esqueleto } from "@compartidos/componentes/feedback/esqueleto/esqueleto";
+import type { Carta, RarezaCarta } from "@modelos/carta.model";
+import {
+  categoriaCartaDesdeNombre,
+  ETIQUETA_RAREZA,
+  rarezaDesdeNombre,
+} from "@modelos/carta.model";
+import { PLANES, type Plan } from "@modelos/plan.model";
+import { AlbumBorrador } from "@servicios/album-borrador.service";
+import { AlbumesService } from "@servicios/albumes.service";
+import { PagosService } from "@servicios/pagos.service";
+import { SuscripcionEstado } from "@servicios/suscripcion-estado.service";
+import { AlbumRespuesta } from "@modelos/album.model";
 import {
   ORDEN_RAREZA,
   RAREZAS_ORDENADAS,
@@ -273,9 +277,9 @@ export class EmpresaAlbumes implements OnInit {
       nombre: img.descripcion || `${coleccionBackend.nombre} #${idx + 1}`,
       imagenUrl: img.imagenUrl,
       rareza: rarezaDesdeNombre(img.rareza),
-      categoria: 'gastronomia',
-      atributoIzquierdo: img.costeTicket ?? img.costoCupon ?? 10,
-      atributoDerecho: img.poder ?? 10,
+      categoria: categoriaCartaDesdeNombre(coleccionBackend.categoriaNombre),
+      atributoIzquierdo: img.poder ?? 10,
+      atributoDerecho: img.costeTicket ?? img.costoCupon ?? 10,
       obtenida: true,
     }));
   });
@@ -429,9 +433,9 @@ export class EmpresaAlbumes implements OnInit {
         const porcentajeUsuarios =
           totalJugadoresMarca > 0
             ? Math.min(
-                100,
-                Math.round((usuariosQueLaTienen / totalJugadoresMarca) * 100),
-              )
+              100,
+              Math.round((usuariosQueLaTienen / totalJugadoresMarca) * 100),
+            )
             : 0;
         return {
           usuariosQueLaTienen,

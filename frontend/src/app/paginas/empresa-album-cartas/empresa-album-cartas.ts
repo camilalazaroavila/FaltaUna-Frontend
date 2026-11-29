@@ -81,6 +81,7 @@ export class EmpresaAlbumCartas {
   protected readonly puedeRetroceder = signal(false);
   protected readonly puedeAvanzar = signal(false);
   protected readonly intentado = signal(false);
+  protected readonly arrastrandoImagenes = signal(false);
 
   /** Total de cartas permitido por el plan elegido (12 para el Plan Básico, 20 para Standard, 30 Premium) */
   protected readonly cantidad = computed(() => {
@@ -239,6 +240,74 @@ export class EmpresaAlbumCartas {
     const copia = [...this.borrador.imagenes()];
     copia[indice] = archivo;
     this.borrador.imagenes.set(copia);
+    this.borrador.establecerNombreCarta(indice, this.nombreDesdeArchivo(archivo));
+  }
+
+  protected seleccionarVariasImagenes(evento: Event): void {
+    const input = evento.target as HTMLInputElement;
+    const archivos = Array.from(input.files ?? []);
+    input.value = '';
+    this.agregarImagenes(archivos);
+  }
+
+  protected alArrastrarImagenes(evento: DragEvent): void {
+    evento.preventDefault();
+    this.arrastrandoImagenes.set(true);
+  }
+
+  protected alSalirZonaImagenes(evento: DragEvent): void {
+    evento.preventDefault();
+    this.arrastrandoImagenes.set(false);
+  }
+
+  protected alSoltarImagenes(evento: DragEvent): void {
+    evento.preventDefault();
+    this.arrastrandoImagenes.set(false);
+    this.agregarImagenes(Array.from(evento.dataTransfer?.files ?? []));
+  }
+
+  private agregarImagenes(archivos: File[]): void {
+    if (archivos.length === 0) return;
+
+    const imagenes = [...this.borrador.imagenes()];
+    const espaciosLibres = imagenes.flatMap((archivo, indice) => (archivo ? [] : [indice]));
+    let cargadas = 0;
+    let rechazadas = 0;
+
+    for (const archivo of archivos) {
+      if (!archivo.type.startsWith('image/') || archivo.size > this.maxKb * 1024) {
+        rechazadas++;
+        continue;
+      }
+
+      const indice = espaciosLibres.shift();
+      if (indice === undefined) {
+        rechazadas++;
+        continue;
+      }
+
+      imagenes[indice] = archivo;
+      this.borrador.establecerNombreCarta(indice, this.nombreDesdeArchivo(archivo));
+      cargadas++;
+    }
+
+    if (cargadas > 0) {
+      this.borrador.imagenes.set(imagenes);
+      toast.success(
+        `${cargadas} ${cargadas === 1 ? 'imagen agregada' : 'imágenes agregadas'} al álbum.`,
+      );
+    }
+
+    if (rechazadas > 0) {
+      toast.error(
+        `${rechazadas} ${rechazadas === 1 ? 'archivo no pudo cargarse' : 'archivos no pudieron cargarse'}. Verificá el tipo, el tamaño y los espacios disponibles.`,
+      );
+    }
+  }
+
+  private nombreDesdeArchivo(archivo: File): string {
+    const punto = archivo.name.lastIndexOf('.');
+    return (punto > 0 ? archivo.name.slice(0, punto) : archivo.name).trim();
   }
 
   protected quitarImagen(indice: number, evento: MouseEvent): void {

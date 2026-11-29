@@ -90,6 +90,35 @@ describe('EmpresaAlbumCartas (Given-When-Then)', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/empresa/album/crear/vista-previa']);
   });
 
+  it('Dado un plan Standard, Cuando se seleccionan 20 imágenes, Entonces completa las cartas con los nombres de archivo', () => {
+    // Given
+    const planStandard = PLANES.find((plan) => plan.maxCartas === 20);
+    if (!planStandard) throw new Error('No se encontró el plan Standard.');
+    suscripcionEstado.planElegido.set(planStandard);
+
+    const fixture = TestBed.createComponent(EmpresaAlbumCartas);
+    fixture.detectChanges();
+    const archivos = Array.from(
+      { length: 20 },
+      (_, indice) =>
+        new File([`imagen-${indice}`], `Carta-${String(indice + 1).padStart(2, '0')}.png`, {
+          type: 'image/png',
+        }),
+    );
+    const selector = fixture.nativeElement.querySelector<HTMLInputElement>('input[multiple]');
+    if (!selector) throw new Error('No se encontró el selector de imágenes múltiples.');
+    Object.defineProperty(selector, 'files', { configurable: true, value: archivos });
+
+    // When
+    selector.dispatchEvent(new Event('change'));
+
+    // Then
+    expect(borrador.cantidadImagenes()).toBe(20);
+    expect(borrador.nombreCartaDe(0)).toBe('Carta-01');
+    expect(borrador.nombreCartaDe(19)).toBe('Carta-20');
+    expect(borrador.imagenes().every((imagen) => imagen !== null)).toBe(true);
+  });
+
   it('Dado el componente Paso 3, Cuando se renderiza, Entonces muestra la consigna actualizada y cada casilla tiene app-carta e input con maxlength 15', () => {
     // Given
     const fixture = TestBed.createComponent(EmpresaAlbumCartas);

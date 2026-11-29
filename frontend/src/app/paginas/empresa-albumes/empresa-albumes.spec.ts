@@ -44,6 +44,7 @@ const COLECCIONES_MOCK: AlbumRespuesta[] = [
     marcaId: 10,
     marcaNombre: 'Havanna',
     marcaLogoUrl: '/logo.png',
+    categoriaNombre: 'Indumentaria',
     cantidadImagenes: 2,
     imagenesAlbum: [
       {
@@ -170,6 +171,15 @@ describe('EmpresaAlbumes (estadísticas por álbum y por carta)', () => {
     expect(dialogo).toBeTruthy();
     expect(dialogo.textContent).toContain('Frappé Dulce');
     expect(dialogo.textContent).toContain('25%');
+  });
+
+  it('usa la categoría de la marca para las cartas del álbum', () => {
+    componente['seleccionarAlbum']('1');
+
+    expect(componente['cartasDelAlbum']().map((carta) => carta.categoria)).toEqual([
+      'indumentaria',
+      'indumentaria',
+    ]);
   });
 
   it('filtra y ordena las cartas del álbum seleccionado y cierra el modal con Escape', () => {

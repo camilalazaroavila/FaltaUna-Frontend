@@ -25,6 +25,34 @@
     </p>
   </section>
 
+  <div
+    class="mt-4 flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-4 text-center transition-colors sm:flex-row sm:justify-between sm:text-left"
+    [style.border-color]="arrastrandoImagenes() ? '#584462' : '#9aa9aa'"
+    [style.background-color]="arrastrandoImagenes() ? '#f3eff5' : 'transparent'"
+    (dragover)="alArrastrarImagenes($event)"
+    (dragleave)="alSalirZonaImagenes($event)"
+    (drop)="alSoltarImagenes($event)"
+  >
+    <input
+      #selectorVariasImagenes
+      type="file"
+      accept="image/png,image/jpeg,image/webp"
+      multiple
+      class="sr-only"
+      (change)="seleccionarVariasImagenes($event)"
+    />
+    <p class="font-cuerpo text-sm text-[#122B2E]">
+      Seleccioná varias imágenes o arrastralas aquí. El nombre de cada archivo se asigna a su carta.
+    </p>
+    <button
+      type="button"
+      class="shrink-0 rounded-full bg-[#584462] px-5 py-2.5 font-titulo text-sm uppercase tracking-wider text-white shadow-sm transition hover:bg-[#44344d] cursor-pointer"
+      (click)="selectorVariasImagenes.click()"
+    >
+      LLENAR ÁLBUM
+    </button>
+  </div>
+
   <!-- Grilla de cartas de la colección en 2 filas con carrusel horizontal y flechas -->
   <section class="relative mt-6 2xl:mt-8 w-full max-w-[1720px] mx-auto">
     <!-- Flecha Izquierda -->
