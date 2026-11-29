@@ -10,15 +10,19 @@
 
   --combate-fondo-carga: var(--combate-fondo-bajo);
   --combate-texto: var(--combate-fondo-alto);
-  
+
 }
 
 
 /* Botones del menú invertidos respecto del resto de la app: cara azul petróleo,
    sombra y texto crema. Se sobrescriben los tokens del botón solo dentro de esta
-   pantalla (clase pantalla-combate), así el componente no se toca. */
+   pantalla (clase pantalla-combate), así el componente no se toca.
+   El fondo usa la ilustración temática "fondo Jaime jugar" cubriendo toda el área visible. */
 .pantalla-combate {
-  background: linear-gradient(180deg, var(--combate-fondo-alto) 0%, var(--combate-titulo) 100%);
+  background-image: url('/imagenes/fondos/fondo-jugar-jaime.webp');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
   --btn-juego-bg: var(--combate-fondo-bajo);
   --btn-juego-sombra: var(--combate-fondo-alto);
   --btn-juego-texto: var(--combate-fondo-alto);
