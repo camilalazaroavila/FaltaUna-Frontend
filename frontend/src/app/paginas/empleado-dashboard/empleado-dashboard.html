@@ -60,12 +60,12 @@
   <main class="relative z-10 flex flex-1 flex-col items-center justify-center gap-5 px-4 py-6 text-center sm:gap-6 sm:py-10">
     <!-- Contenedor: Identificación de Marca (Logo Grande + Textos) y Botón Generar QR en la misma fila -->
     <section
-      class="flex w-full max-w-lg flex-col gap-4 rounded-3xl border border-borde-default/80 bg-fondo-superficie/95 p-4 shadow-alta backdrop-blur-md transition sm:p-5"
+      class="flex w-full max-w-xl flex-col gap-4 rounded-3xl border border-borde-default/80 bg-fondo-superficie/95 p-4 shadow-alta backdrop-blur-md transition sm:p-5"
       aria-label="Información de marca y empleado"
     >
       <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
         <!-- Info de la Marca (Logo grande + Nombre de marca y empleado) -->
-        <div class="flex items-center gap-4 min-w-0 w-full sm:w-auto">
+        <div class="flex items-center gap-3.5 sm:gap-4 min-w-0 w-full sm:flex-1">
           <!-- Foto / Logo de la Marca (más grande) -->
           @if (logoMarca(); as logo) {
             <img
@@ -86,10 +86,10 @@
             <span class="inline-block rounded-md bg-marca-primaria/10 px-2.5 py-0.5 font-interfaz text-[11px] font-black uppercase tracking-wider text-marca-primaria">
               Marca
             </span>
-            <h2 class="truncate font-titulo text-xl font-black leading-tight text-texto-primario sm:text-2xl">
+            <h2 class="font-titulo text-xl font-black leading-tight text-texto-primario sm:text-2xl break-words line-clamp-2">
               {{ nombreMarca() }}
             </h2>
-            <p class="truncate font-interfaz text-xs sm:text-sm text-texto-secundario mt-0.5">
+            <p class="font-interfaz text-xs sm:text-sm text-texto-secundario mt-0.5 break-words line-clamp-2">
               Empleado: <span class="font-bold text-texto-primario">{{ nombreEmpleado() }}</span>
             </p>
           </div>
@@ -99,7 +99,7 @@
         <button
           type="button"
           (click)="abrirModalQr()"
-          class="inline-flex w-full sm:w-auto shrink-0 cursor-pointer items-center justify-center gap-2 rounded-pildora bg-emerald-600 px-5 py-3 font-interfaz text-xs sm:text-sm font-black uppercase text-white shadow-baja transition hover:bg-emerald-500 active:bg-emerald-700 active:scale-95 motion-reduce:transition-none"
+          class="inline-flex w-full sm:w-auto shrink-0 cursor-pointer items-center justify-center gap-2 rounded-pildora bg-[#0A2E36] px-5 py-3 font-interfaz text-xs sm:text-sm font-black uppercase text-white shadow-baja transition hover:bg-[#0D3B40] active:bg-[#072326] active:scale-95 motion-reduce:transition-none"
           aria-label="Abrir generador de código QR para sobre"
         >
           <svg
@@ -132,7 +132,7 @@
 
     <!-- Tarjeta de Canje -->
     <section
-      class="flex w-full max-w-lg flex-col items-center gap-5 rounded-3xl border border-borde-default/80 bg-fondo-superficie/95 p-5 shadow-alta backdrop-blur-md sm:gap-6 sm:p-8"
+      class="flex w-full max-w-xl flex-col items-center gap-5 rounded-3xl border border-borde-default/80 bg-fondo-superficie/95 p-5 shadow-alta backdrop-blur-md sm:gap-6 sm:p-8"
       aria-labelledby="titulo-canje"
     >
       <h1 id="titulo-canje" class="font-titulo text-2xl uppercase tracking-wide text-texto-primario sm:text-3xl">
