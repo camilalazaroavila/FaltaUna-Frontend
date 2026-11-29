@@ -8,7 +8,7 @@ import { EmparejamientoService } from "@servicios/emparejamiento.service";
  * alcance a ver el estado final ("Partida lista" / "Jugador encontrado") antes
  * de entrar al tablero.
  */
-export const PAUSA_CONFIRMACION_CARGA_MS = 1500;
+export const PAUSA_CONFIRMACION_CARGA_MS = 1700;
 
 @Injectable({ providedIn: "root" })
 export class TransicionCargaService {

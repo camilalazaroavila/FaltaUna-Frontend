@@ -12,9 +12,10 @@ import {
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
+import { sanitizarNombreJugador } from "@compartidos/utilidades/nombre-jugador";
 import { ModoJuego, esModoJuego } from "@app/modelos/modo-juego.model";
 import { EmparejamientoService } from "@app/servicios/emparejamiento.service";
-import { GsapService } from "@app/servicios/gsap.service"; // ajustá la ruta si difiere
+import { GsapService } from "@app/servicios/gsap.service";
 
 const MODO_POR_DEFECTO: ModoJuego = "pvp";
 
@@ -41,14 +42,28 @@ export class PantallaCargaJuego {
     },
   );
 
-  // TODO: reemplazar por los nombres reales de la partida
-  // (por ejemplo, servicio.jugadores().propio.nombre y .rival.nombre).
-  readonly nombrePropio = input("Jaime");
-  readonly nombreRival = input(this.modo === "pvp" ? "Falti" : "Bot");
+  readonly nombrePropio = input<string>("");
+  readonly nombreRival = input<string>("");
+
+  protected readonly nombrePropioSeguro = computed(() =>
+    sanitizarNombreJugador(this.nombrePropio(), "Jugador"),
+  );
+  protected readonly nombreRivalSeguro = computed(() =>
+    sanitizarNombreJugador(
+      this.nombreRival(),
+      this.modo === "pvp" ? "Rival" : "Bot",
+    ),
+  );
+
+  protected readonly manoRival = computed(() =>
+    this.modo === "pvp"
+      ? "imagenes/pantalla-carga-juego/mano-falti.png"
+      : "imagenes/pantalla-carga-juego/mano-bot.png",
+  );
 
   protected readonly anuncio = computed(() =>
     this.encontrado()
-      ? `${this.nombrePropio()} contra ${this.nombreRival()}. ¡A luchar!`
+      ? `${this.nombrePropioSeguro()} contra ${this.nombreRivalSeguro()}. ¡A luchar!`
       : "Cargando...",
   );
 
@@ -104,6 +119,16 @@ export class PantallaCargaJuego {
             '[data-anim="luchar"]',
             { y: desdeAbajo, duration: 0.7, ease: "back.out(1.2)" },
             0.6,
+          )
+          .from(
+            '[data-anim="mano-rival"]',
+            { y: desdeArriba, duration: 0.8, ease: "back.out(1.2)" },
+            0.6,
+          )
+          .from(
+            '[data-anim="mano-usuario"]',
+            { y: desdeAbajo, duration: 0.8, ease: "back.out(1.2)" },
+            0.7,
           );
       },
       this.destroyRef,

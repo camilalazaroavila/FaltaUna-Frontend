@@ -2,15 +2,18 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   inject,
   signal,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@servicios/auth.service';
 import { CuponesService } from '@servicios/cupones.service';
+import { CodigosSobreService } from '@servicios/codigos-sobre.service';
 import { CanjeErrorRespuesta, CanjeExitosoRespuesta, CuponValidado } from '@modelos/cupon.model';
+import { EmpleadoMarcaInfo } from '@modelos/codigo-sobre.model';
 import { ModalResultado } from '@compartidos/componentes/modal-resultado/modal-resultado';
 import { GeneradorCodigoSobre } from '@compartidos/componentes/empleado/generador-codigo-sobre/generador-codigo-sobre';
 import { LectorQr } from '@compartidos/componentes/usuario/lector-qr/lector-qr';
@@ -40,7 +43,9 @@ type ResultadoCanje =
 export class EmpleadoDashboard {
   readonly authService = inject(AuthService);
   private readonly cuponesService = inject(CuponesService);
+  private readonly codigosSobreService = inject(CodigosSobreService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly urlLogo = urlLogoBlanco;
 
@@ -51,15 +56,73 @@ export class EmpleadoDashboard {
   protected readonly validacion = signal<CuponValidado | null>(null);
   protected readonly menuAbierto = signal(false);
 
+  /** Modal popup para generar QR de sobre sin ocupar espacio vertical. */
+  readonly modalQrAbierto = signal(false);
+  readonly infoEmpleado = signal<EmpleadoMarcaInfo | null>(null);
+
+  protected readonly nombreEmpleado = computed(() => {
+    return this.infoEmpleado()?.nombreEmpleado || this.authService.usuarioActual()?.nombreUsuario || 'Empleado';
+  });
+
+  protected readonly nombreMarca = computed(() => {
+    return this.infoEmpleado()?.nombreMarca || this.deducirMarcaDeUsuario(this.authService.usuarioActual()?.nombreUsuario || '');
+  });
+
+  protected readonly logoMarca = computed(() => {
+    return this.infoEmpleado()?.logoMarcaUrl || null;
+  });
+
   constructor() {
     const raiz = document.documentElement;
     const modoPrevio = raiz.getAttribute('data-modo');
     raiz.setAttribute('data-modo', 'empresa');
 
+    this.cargarInfoEmpleado();
+
+    this.route.queryParams.subscribe((params) => {
+      if (params['popup'] === '1' || params['popup'] === 'true') {
+        this.modalQrAbierto.set(true);
+      }
+    });
+
     inject(DestroyRef).onDestroy(() => {
       if (modoPrevio) raiz.setAttribute('data-modo', modoPrevio);
       else raiz.removeAttribute('data-modo');
     });
+  }
+
+  private cargarInfoEmpleado(): void {
+    this.codigosSobreService.obtenerMiMarca().subscribe({
+      next: (info) => this.infoEmpleado.set(info),
+      error: () => {
+        const u = this.authService.usuarioActual();
+        if (u) {
+          this.infoEmpleado.set({
+            nombreEmpleado: u.nombreUsuario,
+            nombreMarca: this.deducirMarcaDeUsuario(u.nombreUsuario),
+            logoMarcaUrl: null,
+          });
+        }
+      },
+    });
+  }
+
+  private deducirMarcaDeUsuario(nombre: string): string {
+    const slug = nombre.toLowerCase().replace(/^empleado-?/, '').trim();
+    if (!slug) return 'Falta Una';
+    if (slug.includes('falta-una')) return 'Falta Una';
+    if (slug.includes('mcdonald')) return "McDonald's";
+    if (slug.includes('vitrea')) return 'Vítrea & Cobalto';
+    if (slug.includes('aura')) return 'Aura';
+    return slug.charAt(0).toUpperCase() + slug.slice(1);
+  }
+
+  protected abrirModalQr(): void {
+    this.modalQrAbierto.set(true);
+  }
+
+  protected cerrarModalQr(): void {
+    this.modalQrAbierto.set(false);
   }
 
   /** Normaliza lo que se escribe o pega: sin espacios y en mayúsculas (el token puede ser largo). */
@@ -102,6 +165,7 @@ export class EmpleadoDashboard {
   protected cerrarModales(): void {
     this.validacion.set(null);
     this.resultado.set(null);
+    this.modalQrAbierto.set(false);
   }
 
   protected canjear(evento?: Event): void {

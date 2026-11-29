@@ -1,37 +1,51 @@
 <section
-    class="flex w-full max-w-md flex-col items-center gap-4 rounded-3xl border-2 border-solid border-btn-juego-texto/20 p-6"
+    class="flex w-full flex-col items-center gap-4 text-center"
     aria-labelledby="titulo-regalar-sobre">
-    <h2 id="titulo-regalar-sobre" class="font-titulo text-2xl uppercase tracking-wide">
+    <h2 id="titulo-regalar-sobre" class="font-titulo text-2xl uppercase tracking-wide text-marca-primaria">
         Regalar un sobre
     </h2>
-    <p class="font-interfaz text-sm">
+    <p class="font-interfaz text-sm text-texto-secundario max-w-sm">
         Generá un QR para que el cliente lo escanee desde la app y reciba un sobre de tu marca.
     </p>
 
     <button type="button" (click)="generar()" [disabled]="generando()"
-        class="inline-flex cursor-pointer items-center gap-2 rounded-pildora bg-marca-primaria px-8 py-3 font-interfaz text-base font-black uppercase text-marca-sobre-primaria shadow-baja transition hover:bg-marca-primaria-hover disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none">
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-pildora bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 px-8 py-3 font-interfaz text-base font-black uppercase text-white shadow-baja transition disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none">
+        <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="5" height="5" x="3" y="3" rx="1"/>
+            <rect width="5" height="5" x="16" y="3" rx="1"/>
+            <rect width="5" height="5" x="3" y="16" rx="1"/>
+            <path d="M21 16h-3a2 2 0 0 0-2 2v3"/>
+            <path d="M21 21v.01"/>
+            <path d="M12 7v3a2 2 0 0 1-2 2H7"/>
+            <path d="M3 12h.01"/>
+            <path d="M12 3h.01"/>
+            <path d="M12 16v.01"/>
+            <path d="M16 12h1"/>
+            <path d="M21 12v.01"/>
+            <path d="M12 21v-1"/>
+        </svg>
         {{ generando() ? 'Generando…' : codigo() ? 'Generar otro QR' : 'Generar QR de sobre' }}
     </button>
 
     @if (error()) {
-    <p class="font-interfaz text-sm font-bold" role="alert">{{ error() }}</p>
+    <p class="font-interfaz text-sm font-bold text-error-texto" role="alert">{{ error() }}</p>
     }
 
     @if (codigo(); as generado) {
-    <div class="flex flex-col items-center gap-3">
-        <p class="font-titulo text-lg uppercase">{{ generado.sobre }}</p>
+    <div class="flex flex-col items-center gap-3 pt-2">
+        <p class="font-titulo text-lg font-black uppercase text-marca-primaria">{{ generado.sobre }}</p>
 
         <img [src]="generado.qrDataUrl" [alt]="'Código QR del sobre de ' + generado.marca"
-            class="size-56 rounded-xl bg-white p-2 transition" [class.opacity-30]="vencido()" />
+            class="size-52 sm:size-56 rounded-2xl bg-white p-3 shadow-md transition" [class.opacity-30]="vencido()" />
 
-        <p class="font-interfaz text-3xl font-black tracking-widest">{{ generado.codigo }}</p>
+        <p class="font-interfaz text-3xl font-black tracking-widest text-texto-primario">{{ generado.codigo }}</p>
 
         @if (vencido()) {
-        <p class="font-interfaz text-sm font-bold" role="status">
+        <p class="font-interfaz text-sm font-bold text-error-texto" role="status">
             Este código venció. Generá uno nuevo.
         </p>
         } @else {
-        <p class="font-interfaz text-sm" role="timer">Vence en {{ tiempoRestante() }}</p>
+        <p class="font-interfaz text-sm font-semibold text-texto-secundario" role="timer">Vence en {{ tiempoRestante() }}</p>
         }
     </div>
     }

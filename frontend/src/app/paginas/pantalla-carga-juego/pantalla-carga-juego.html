@@ -1,10 +1,24 @@
-<main
-  class="grid min-h-dvh grid-cols-1 grid-rows-[1fr_auto_1fr] overflow-hidden bg-combate-fondo-carga px-6 text-center text-combate-texto"
->
+<main class="relative isolate grid min-h-dvh grid-cols-1 grid-rows-[1fr_auto_1fr] overflow-hidden bg-combate-fondo-carga bg-[url('/imagenes/fondos/fondo-carga.png')] bg-cover bg-center px-6 text-center text-combate-texto">
+  @if (encontrado()) {
+  <img
+    data-anim="mano-rival"
+    [src]="manoRival()"
+    alt=""
+    aria-hidden="true"
+    draggable="false"
+    class="pointer-events-none absolute top-0 left-[4%] -z-10 hidden h-[clamp(9rem,52dvh,34rem)] w-auto select-none md:block"
+  />
+  <img
+    data-anim="mano-usuario"
+    src="imagenes/pantalla-carga-juego/mano-usuario.png"
+    alt=""
+    aria-hidden="true"
+    draggable="false"
+    class="pointer-events-none absolute right-[4%] bottom-0 -z-10 hidden h-[clamp(9rem,52dvh,34rem)] w-auto select-none md:block"
+  />
+  }
   <!-- Anuncio para lectores de pantalla (lo visible se anima y no es "live") -->
   <p class="sr-only" role="status">{{ anuncio() }}</p>
-
-  <!-- TODO: explosión verde de fondo (pendiente) -->
 
   <!-- Arriba: "Cargando..." y, al encontrar partida, "Nombre VS Nombre" -->
   <div class="min-w-0 self-center">
@@ -12,12 +26,20 @@
       class="flex items-center justify-center gap-[0.4em] font-titulo text-[clamp(2rem,min(8vw,13dvh),8rem)] leading-none uppercase"
     >
       @if (encontrado()) {
-      <span data-anim="nombre-propio" class="max-w-[40%] min-w-0 truncate" [title]="nombrePropio()">
-        {{ nombrePropio() }}
+      <span
+        data-anim="nombre-propio"
+        class="max-w-[40%] min-w-0 truncate"
+        [title]="nombrePropioSeguro()"
+      >
+        {{ nombrePropioSeguro() }}
       </span>
       <span data-anim="versus">vs</span>
-      <span data-anim="nombre-rival" class="max-w-[40%] min-w-0 truncate" [title]="nombreRival()">
-        {{ nombreRival() }}
+      <span
+        data-anim="nombre-rival"
+        class="max-w-[40%] min-w-0 truncate"
+        [title]="nombreRivalSeguro()"
+      >
+        {{ nombreRivalSeguro() }}
       </span>
       } @else {
       Cargando...

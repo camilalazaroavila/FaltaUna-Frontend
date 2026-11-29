@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { GeneradorCodigoSobre } from '@compartidos/componentes/empleado/generador-codigo-sobre/generador-codigo-sobre';
 import { CuponesService } from '@servicios/cupones.service';
+import { CodigosSobreService } from '@servicios/codigos-sobre.service';
 import { AuthService } from '@servicios/auth.service';
 import { Usuario } from '@modelos/usuario.model';
 import { CuponValidado, CanjeExitosoRespuesta } from '@modelos/cupon.model';
@@ -33,15 +34,31 @@ const MENSAJE_SIN_CONEXION = 'No pudimos conectarnos con el servidor';
 function crear(
     validar: (codigo: string) => Observable<CuponValidado>,
     canjear: (codigo: string) => Observable<CanjeExitosoRespuesta>,
+    infoMarca = { nombreEmpleado: 'juanperez', nombreMarca: 'Burger King', logoMarcaUrl: 'https://img.test/logo.png' }
 ) {
     TestBed.configureTestingModule({
         providers: [
             provideRouter([]),
             { provide: CuponesService, useValue: { validar, canjear } },
             {
+                provide: CodigosSobreService,
+                useValue: {
+                    obtenerMiMarca: () => of(infoMarca),
+                    generar: jest.fn(),
+                },
+            },
+            {
                 provide: AuthService,
                 useValue: {
-                    usuarioActual: signal<Usuario | null>(null),
+                    usuarioActual: signal<Usuario | null>({
+                        id: 1,
+                        nombreUsuario: 'juanperez',
+                        email: 'juan@test.com',
+                        rol: 'Empleado',
+                        fechaRegistro: '2026-01-01',
+                        oro: 0,
+                        monedasIntercambio: 0,
+                    }),
                     logout: jest.fn(),
                 },
             },
@@ -294,5 +311,48 @@ describe('EmpleadoDashboard', () => {
 
         expect(authService.logout).toHaveBeenCalledTimes(1);
         expect(router.navigate).toHaveBeenCalledWith(['/login']);
+    });
+
+    it('muestra el nombre del empleado, de la marca y la imagen de la marca', () => {
+        const fixture = crear(() => of(CUPON), () => of(CANJE));
+
+        expect(texto(fixture)).toContain('Burger King');
+        expect(texto(fixture)).toContain('juanperez');
+        const img = raiz(fixture).querySelector('img[alt="Burger King"]') as HTMLImageElement;
+        expect(img).not.toBeNull();
+        expect(img.src).toContain('https://img.test/logo.png');
+    });
+
+    it('el botón Validar se encuentra ubicado en la misma fila del input', () => {
+        const fixture = crear(() => of(CUPON), () => of(CANJE));
+        const input = campo(fixture);
+        const boton = botonValidar(fixture);
+
+        expect(input.parentElement).toBe(boton.parentElement);
+        expect(input.parentElement?.classList.contains('flex')).toBe(true);
+    });
+
+    it('el botón Generar QR abre el popup modal y el botón cerrar o tecla Escape lo cierra', () => {
+        const fixture = crear(() => of(CUPON), () => of(CANJE));
+        const comp = fixture.componentInstance;
+
+        expect(comp.modalQrAbierto()).toBe(false);
+        expect(raiz(fixture).querySelector('app-generador-codigo-sobre')).toBeNull();
+
+        const botonGenerarQr = Array.from(raiz(fixture).querySelectorAll('button')).find(
+            (b) => b.getAttribute('aria-label')?.toLowerCase().includes('qr') || b.textContent?.includes('Generar QR'),
+        );
+        expect(botonGenerarQr).not.toBeNull();
+        botonGenerarQr!.click();
+        fixture.detectChanges();
+
+        expect(comp.modalQrAbierto()).toBe(true);
+        expect(raiz(fixture).querySelector('app-generador-codigo-sobre')).not.toBeNull();
+
+        // Cerrar con Escape
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        fixture.detectChanges();
+        expect(comp.modalQrAbierto()).toBe(false);
+        expect(raiz(fixture).querySelector('app-generador-codigo-sobre')).toBeNull();
     });
 });

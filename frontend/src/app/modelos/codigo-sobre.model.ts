@@ -34,3 +34,10 @@ export interface CanjeCodigoSobreRespuesta {
     sobreId: number;
     sobre: string;
 }
+
+/** Información de marca y empleado para el dashboard de empleado. */
+export interface EmpleadoMarcaInfo {
+    nombreEmpleado: string;
+    nombreMarca: string;
+    logoMarcaUrl: string | null;
+}
