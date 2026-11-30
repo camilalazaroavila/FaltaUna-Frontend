@@ -22,12 +22,14 @@
 .tablero {
     display: grid;
     width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
     height: 100%;
-    grid-template-columns: 1fr;
+    grid-template-columns: 100%;
     grid-template-rows: auto 1fr auto;
     row-gap: clamp(0.2rem, 0.8vh, 0.6rem);
-    padding: clamp(0.25rem, 0.8vh, 0.6rem) clamp(0.5rem, 1.2cqw, 1.25rem);
-    overflow-x: visible;
+    padding: clamp(0.25rem, 0.8vh, 0.6rem) clamp(0.35rem, 1.2cqw, 1.25rem);
+    overflow-x: hidden;
     /* Containing block determinístico del fantasma `fixed` de la mano. */
     contain: layout;
     background: transparent;
@@ -94,14 +96,6 @@
 
 .area-zonas app-zona {
     min-width: 0;
-}
-
-
-.area-zonas app-ticket-recurso {
-    position: absolute;
-    bottom: 0.25rem;
-    left: 0.25rem;
-    z-index: 15;
 }
 
 /* ---- Fila 3: Pie inferior (Vos + barra a la izquierda, Mano al centro, Control a la derecha) ---- */
@@ -268,40 +262,77 @@
     }
 
     .area-inferior {
-        grid-template-columns: 1fr auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
         row-gap: 0.35rem;
+        column-gap: 0.4rem;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 
     .area-mano {
         grid-column: 1 / -1;
         grid-row: 1;
         margin-top: 0;
+        width: 100%;
     }
 
     .area-jugador-propio {
         grid-column: 1;
         grid-row: 2;
+        min-width: 0;
+        overflow: hidden;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .area-barra-propia {
+        width: clamp(5rem, 18vw, 8rem);
+        min-width: 0;
     }
 
     .area-control {
         grid-column: 2;
         grid-row: 2;
-        width: 100%;
-        max-width: 11rem;
+        width: auto;
+        max-width: clamp(7.5rem, 30vw, 10rem);
+        min-width: 0;
+        justify-self: end;
     }
 }
 
-/* ---- Indicador central de rotación de zona con el gatito ---- */
+@media (max-width: 480px) {
+    .tablero {
+        padding-inline: 0.25rem;
+    }
+
+    .area-inferior {
+        column-gap: 0.25rem;
+    }
+
+    .area-barra-propia {
+        width: clamp(4rem, 15vw, 6.5rem);
+    }
+
+    .area-control {
+        max-width: clamp(6.8rem, 30vw, 8.5rem);
+    }
+}
+
+/* ---- Indicador central de rotación de zona con el gatito (Jaime arriba en centro) ---- */
 .zona-aviso-cambio {
     position: absolute;
-    top: 50%;
+    top: 0;
     left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 25;
+    transform: translate(-50%, -10%);
+    z-index: 35;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(0.2rem, 0.6vh, 0.45rem);
+    gap: clamp(0.1rem, 0.4vh, 0.25rem);
     pointer-events: auto;
     user-select: none;
     text-align: center;
@@ -310,16 +341,16 @@
 .aviso-burbuja-texto {
     pointer-events: auto;
     cursor: help;
-    background-color: color-mix(in srgb, var(--color-teal-profundo) 90%, black);
-    border: 2px solid var(--color-amarillo-logo);
+    background-color: color-mix(in srgb, var(--color-teal-profundo) 92%, black);
+    border: 1.5px solid var(--color-amarillo-logo);
     color: var(--texto-primario);
     font-family: var(--fuente-titulo);
-    font-size: clamp(1.1rem, 1.1cqw, 1rem);
+    font-size: clamp(0.6rem, 1cqw, 0.75rem);
     font-weight: 800;
-    line-height: 1.2;
-    padding: 0.5rem 0.9rem;
+    line-height: 1.15;
+    padding: 0.2rem 0.55rem;
     border-radius: var(--radio-pildora, 9999px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
     white-space: nowrap;
 }
 
@@ -333,13 +364,13 @@
 .gatito-senialando {
     pointer-events: auto;
     cursor: help;
-    width: clamp(9rem, 12.5cqw, 10rem);
+    width: clamp(2.5rem, 5.5cqw, 3.8rem);
     height: auto;
     object-fit: contain;
-    border-radius: 1.25rem;
+    border-radius: 0.75rem;
     transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
     transform: scaleX(1);
-    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
 }
 
 .gatito-senialando.flip-izquierda {

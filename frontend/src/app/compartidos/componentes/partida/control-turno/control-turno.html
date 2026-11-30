@@ -52,23 +52,13 @@
   </div>
 
   @if (!resolviendo() && !terminada()) {
-    <div class="control-acciones-secundarias flex items-center justify-between gap-1.5 pt-1">
-      <button
-        type="button"
-        app-boton
-        variante="fantasma"
-        tamanio="sm"
-        class="control-secundario flex-1"
-        (click)="pedirConfirmacionAbandonar()"
-      >
-        Salir
-      </button>
+    <div class="control-acciones-secundarias flex items-center justify-center pt-1 w-full">
       <button
         type="button"
         app-boton
         variante="peligro"
         tamanio="sm"
-        class="control-secundario flex-1"
+        class="control-secundario w-full"
         (click)="pedirConfirmacionRendirse()"
       >
         Rendirse

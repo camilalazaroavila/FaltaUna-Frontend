@@ -89,7 +89,7 @@
     >
       <div class="aviso-burbuja-texto" appTooltipPartida="Aviso de rotación: Al comenzar la próxima ronda, esta zona cambiará por un nuevo local con nuevos efectos.">
         <span class="block">Esta zona va a cambiar</span>
-        <span class="block text-marca-secundaria text-[1rem] tracking-wider">el turno que sigue</span>
+        <span class="block text-marca-secundaria text-[0.65rem] sm:text-[0.75rem] tracking-wider">el turno que sigue</span>
       </div>
       <div class="gatito-marco" appTooltipPartida="Jaime">
         <img
@@ -100,25 +100,26 @@
         />
       </div>
     </div>
-
-    <app-ticket-recurso
-      data-tutorial="tickets"
-      [valor]="servicio.ticketsPropio()"
-      [maximo]="servicio.ticketsMaximos()"
-      variante="completa"
-      appTooltipPartida="Tus tickets de recurso disponibles en esta ronda. Cada carta requiere una cantidad de tickets para ser jugada."
-    />
   </main>
 
   <!-- Fila 3: Pie inferior (Jugador propio a la izquierda, Mano al centro, Control a la derecha) -->
   <footer class="area-inferior">
     <div class="area-jugador-propio">
-      <div class="area-propio">
+      <div class="area-propio flex items-center gap-1.5 sm:gap-2">
         <app-jugador-chip
           [nombre]="servicio.jugadores().propio.nombre"
           [avatarUrl]="servicio.jugadores().propio.avatarUrl"
           lado="propio"
           tamanio="lg"
+        />
+
+        <app-ticket-recurso
+          data-tutorial="tickets"
+          [valor]="servicio.ticketsPropio()"
+          [maximo]="servicio.ticketsMaximos()"
+          variante="completa"
+          class="shrink-0"
+          appTooltipPartida="Tus tickets de recurso disponibles en esta ronda. Cada carta requiere una cantidad de tickets para ser jugada."
         />
       </div>
 
