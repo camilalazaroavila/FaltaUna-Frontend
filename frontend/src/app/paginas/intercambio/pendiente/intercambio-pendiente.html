@@ -27,11 +27,11 @@
     <!-- Contenido central: Cartas enfrentadas y estado -->
     <section class="flex flex-1 flex-col items-center justify-center min-h-0 py-2">
       <!-- Fila de cartas enfrentadas con divisor de destello -->
-      <div class="relative z-50 flex items-center justify-center gap-4 sm:gap-8 md:gap-12 w-full max-w-4xl px-4">
+      <div class="relative z-50 flex items-center justify-center gap-6 sm:gap-10 md:gap-14 lg:gap-16 w-full max-w-5xl lg:max-w-6xl px-4">
         <!-- Columna Carta Ofertante (Izquierda) -->
-        <div class="flex flex-col items-center gap-2.5">
+        <div class="flex flex-col items-center gap-3 sm:gap-3.5">
           <div
-            class="rounded-full px-4 py-1 font-titulo text-xs sm:text-sm font-black uppercase tracking-wider shadow-md transition-all truncate max-w-[140px] sm:max-w-[200px]"
+            class="rounded-full px-5 py-1.5 font-titulo text-sm sm:text-base md:text-lg font-black uppercase tracking-wider shadow-md transition-all truncate max-w-[180px] sm:max-w-[260px]"
             [class.bg-[#22c55e]]="etiquetaCartaIzquierda() === 'VOS'"
             [class.text-white]="etiquetaCartaIzquierda() === 'VOS'"
             [class.bg-[#082823]/80]="etiquetaCartaIzquierda() !== 'VOS'"
@@ -44,7 +44,7 @@
 
           <div
             #slotIzquierdo
-            class="slot-carta-wrapper aspect-[5/7] w-32 sm:w-44 md:w-52 lg:w-[clamp(120px,21vh,195px)] min-[1440px]:w-60 shrink-0 drop-shadow-2xl relative"
+            class="slot-carta-wrapper aspect-[5/7] w-40 sm:w-56 md:w-64 lg:w-72 xl:w-80 min-[1440px]:w-96 shrink-0 drop-shadow-2xl relative"
             [style.--swap-distancia.px]="swapDistanciaPx()"
             [class.animacion-temblor-carta]="faseAnimacion() === 'animando' && animacionPaso() === 'temblando'"
             [class.animacion-cruce-derecha]="faseAnimacion() === 'animando' && (animacionPaso() === 'cruzando' || animacionPaso() === 'aterrizado')"
@@ -71,14 +71,14 @@
         <!-- Divisor vertical con destello / estrella central -->
         <div class="divisor-destello flex flex-col items-center justify-center self-stretch py-6" aria-hidden="true">
           <div class="w-0.5 flex-1 bg-white/40"></div>
-          <span class="my-2 text-xl sm:text-2xl text-white select-none drop-shadow">✦</span>
+          <span class="my-3 text-2xl sm:text-3xl md:text-4xl text-white select-none drop-shadow">✦</span>
           <div class="w-0.5 flex-1 bg-white/40"></div>
         </div>
 
         <!-- Columna Carta Receptor o Slot vacío de espera (Derecha) -->
-        <div class="flex flex-col items-center gap-2.5">
+        <div class="flex flex-col items-center gap-3 sm:gap-3.5">
           <div
-            class="rounded-full px-4 py-1 font-titulo text-xs sm:text-sm font-black uppercase tracking-wider shadow-md transition-all truncate max-w-[140px] sm:max-w-[200px]"
+            class="rounded-full px-5 py-1.5 font-titulo text-sm sm:text-base md:text-lg font-black uppercase tracking-wider shadow-md transition-all truncate max-w-[180px] sm:max-w-[260px]"
             [class.bg-[#22c55e]]="etiquetaCartaDerecha() === 'VOS'"
             [class.text-white]="etiquetaCartaDerecha() === 'VOS'"
             [class.bg-[#082823]/80]="etiquetaCartaDerecha() !== 'VOS'"
@@ -91,7 +91,7 @@
 
           <div
             #slotDerecho
-            class="slot-carta-wrapper aspect-[5/7] w-32 sm:w-44 md:w-52 lg:w-[clamp(120px,21vh,195px)] min-[1440px]:w-60 shrink-0 drop-shadow-2xl relative"
+            class="slot-carta-wrapper aspect-[5/7] w-40 sm:w-56 md:w-64 lg:w-72 xl:w-80 min-[1440px]:w-96 shrink-0 drop-shadow-2xl relative"
             [style.--swap-distancia.px]="-swapDistanciaPx()"
             [class.animacion-temblor-carta]="faseAnimacion() === 'animando' && animacionPaso() === 'temblando'"
             [class.animacion-cruce-izquierda]="faseAnimacion() === 'animando' && (animacionPaso() === 'cruzando' || animacionPaso() === 'aterrizado')"
@@ -123,7 +123,7 @@
       </div>
 
       <!-- Textos informativos de estado y botones de acción -->
-      <div class="mt-3 sm:mt-4 min-[1440px]:mt-6 max-w-2xl px-4 text-center">
+      <div class="mt-4 sm:mt-6 min-[1440px]:mt-8 max-w-3xl px-4 text-center">
         @if (errorMensaje()) {
           <div class="mb-4 rounded-xl bg-rose-500/20 border border-rose-500/40 p-3 text-rose-200 text-sm font-bold">
             {{ errorMensaje() }}
@@ -131,27 +131,27 @@
         }
 
         @if (esPendiente() && !cartaReceptor()) {
-          <p class="font-titulo text-sm sm:text-base md:text-lg min-[1440px]:text-2xl font-bold uppercase tracking-wide text-white leading-snug drop-shadow">
+          <p class="font-titulo text-base sm:text-lg md:text-xl min-[1440px]:text-3xl font-bold uppercase tracking-wide text-white leading-snug drop-shadow">
             {{ nombreOtroUsuario() }} aún no ha elegido una carta para intercambiar.
           </p>
-          <p class="mt-1 text-xs sm:text-sm min-[1440px]:text-base font-medium text-white/90 drop-shadow">
+          <p class="mt-2 text-sm sm:text-base min-[1440px]:text-lg font-medium text-white/90 drop-shadow">
             El intercambio finalizará en {{ diasRestantes() }} {{ diasRestantes() === 1 ? 'día' : 'días' }} de no llegar a un acuerdo.
           </p>
         } @else if (esEnRevision()) {
           @if (esOfertante()) {
-            <p class="font-titulo text-sm sm:text-base md:text-lg min-[1440px]:text-2xl font-bold uppercase tracking-wide text-white leading-snug drop-shadow">
+            <p class="font-titulo text-base sm:text-lg md:text-xl min-[1440px]:text-3xl font-bold uppercase tracking-wide text-white leading-snug drop-shadow">
               {{ nombreOtroUsuario() }} ha seleccionado una carta a cambio de la tuya. ¿Deseas concretar el intercambio?
             </p>
-            <p class="mt-1 text-xs sm:text-sm min-[1440px]:text-base font-medium text-white/90 drop-shadow">
+            <p class="mt-2 text-sm sm:text-base min-[1440px]:text-lg font-medium text-white/90 drop-shadow">
               El intercambio finalizará en {{ diasRestantes() }} {{ diasRestantes() === 1 ? 'día' : 'días' }} de no llegar a un acuerdo.
             </p>
 
-            <div class="mt-3 sm:mt-4 min-[1440px]:mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <div class="mt-4 sm:mt-6 min-[1440px]:mt-8 flex flex-wrap items-center justify-center gap-4 sm:gap-6">
               <button
                 type="button"
                 (click)="confirmar()"
                 [disabled]="procesando()"
-                class="cursor-pointer rounded-full bg-[#22c55e] py-2 px-6 sm:py-2.5 sm:px-8 font-titulo text-sm sm:text-base min-[1440px]:text-lg font-black uppercase tracking-wider text-white shadow-lg transition-all hover:bg-[#16a34a] hover:scale-105 active:scale-95 disabled:opacity-50"
+                class="cursor-pointer rounded-full bg-[#22c55e] py-2.5 px-8 sm:py-3.5 sm:px-10 font-titulo text-base sm:text-lg min-[1440px]:text-xl font-black uppercase tracking-wider text-white shadow-xl transition-all hover:bg-[#16a34a] hover:scale-105 active:scale-95 disabled:opacity-50"
               >
                 @if (procesando()) {
                   Procesando...
@@ -164,21 +164,21 @@
                 type="button"
                 (click)="abrirModalRechazo()"
                 [disabled]="procesando()"
-                class="cursor-pointer rounded-full bg-[#082823]/85 border-2 border-rose-500/80 py-2 px-6 sm:py-2.5 sm:px-8 font-titulo text-sm sm:text-base min-[1440px]:text-lg font-black uppercase tracking-wider text-rose-300 shadow-lg transition-all hover:bg-rose-950/80 hover:scale-105 active:scale-95 disabled:opacity-50"
+                class="cursor-pointer rounded-full bg-[#082823]/85 border-2 border-rose-500/80 py-2.5 px-8 sm:py-3.5 sm:px-10 font-titulo text-base sm:text-lg min-[1440px]:text-xl font-black uppercase tracking-wider text-rose-300 shadow-xl transition-all hover:bg-rose-950/80 hover:scale-105 active:scale-95 disabled:opacity-50"
               >
                 Rechazar
               </button>
             </div>
           } @else {
-            <p class="font-titulo text-sm sm:text-base md:text-lg min-[1440px]:text-2xl font-bold uppercase tracking-wide text-white leading-snug drop-shadow">
+            <p class="font-titulo text-base sm:text-lg md:text-xl min-[1440px]:text-3xl font-bold uppercase tracking-wide text-white leading-snug drop-shadow">
               Ya enviaste tu propuesta. Esperando a que {{ nombreOtroUsuario() }} confirme el intercambio.
             </p>
-            <p class="mt-1 text-xs sm:text-sm min-[1440px]:text-base font-medium text-white/90 drop-shadow">
+            <p class="mt-2 text-sm sm:text-base min-[1440px]:text-lg font-medium text-white/90 drop-shadow">
               El intercambio finalizará en {{ diasRestantes() }} {{ diasRestantes() === 1 ? 'día' : 'días' }} de no llegar a un acuerdo.
             </p>
           }
         } @else if (esAceptado()) {
-          <p class="font-titulo text-lg sm:text-xl md:text-2xl font-bold uppercase tracking-wide text-[#fef08a] leading-snug drop-shadow">
+          <p class="font-titulo text-xl sm:text-2xl md:text-3xl font-bold uppercase tracking-wide text-[#fef08a] leading-snug drop-shadow">
             ¡Intercambio aceptado!
           </p>
         }

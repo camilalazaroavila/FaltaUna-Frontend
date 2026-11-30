@@ -73,3 +73,8 @@
   border-radius: var(--radio-pildora);
   background-color: var(--marca-coleccion);
 }
+
+.albumes-lista-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--borde-coleccion) transparent;
+}

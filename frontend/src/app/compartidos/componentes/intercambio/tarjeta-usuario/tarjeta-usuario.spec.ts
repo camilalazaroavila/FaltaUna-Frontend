@@ -71,4 +71,15 @@ describe('TarjetaUsuario', () => {
     expect(el.querySelector('.tarjeta-usuario--compacta')).toBeTruthy();
     expect(el.textContent).toContain('PillowPilar');
   });
+
+  it('debe renderizar la variante blanca correctamente con clase tarjeta-usuario--blanca y sin lupa', () => {
+    const tarjetaFixture = TestBed.createComponent(TarjetaUsuario);
+    tarjetaFixture.componentRef.setInput('nombreUsuario', 'Maertin400');
+    tarjetaFixture.componentRef.setInput('variante', 'blanca');
+    tarjetaFixture.detectChanges();
+
+    const el = tarjetaFixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.tarjeta-usuario--blanca')).toBeTruthy();
+    expect(el.textContent).toContain('Maertin400');
+  });
 });

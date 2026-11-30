@@ -1,4 +1,4 @@
-<div class="relative flex min-h-dvh flex-col overflow-x-hidden bg-usuario-gradiente-amarillo-verde text-white">
+<div class="relative flex min-h-dvh flex-col bg-usuario-gradiente-amarillo-verde text-white">
   <app-header [logueado]="true" />
   <div class="look-cartas area-contenido-con-nav px-4 pt-2 pb-10 sm:px-6 lg:px-8">
     <!-- Encabezado -->
@@ -58,7 +58,11 @@
     @if (!cargando()) {
     <div class="baraja__layout">
       <!-- Panel: la baraja en construcción (grilla 3x4) -->
-      <aside class="baraja__panel" aria-label="Baraja en construcción">
+      <aside
+        #panelBaraja
+        class="baraja__panel"
+        [style.top]="stickyTop()"
+        aria-label="Baraja en construcción">
         <div class="flex items-center justify-between gap-3">
           <p class="text-sm text-texto-secundario" aria-live="polite">
             <strong class="text-lg text-marca-coleccion">{{ estado().total }}</strong> /
@@ -211,5 +215,28 @@
   </div>
   @if (cartaPopup(); as carta) {
   <app-carta-popup [carta]="carta" (cerrar)="cerrarPopup()" />
+  }
+
+  <!-- Botón redondo flotante para volver arriba: solo visible tras haber bajado en la vista -->
+  @if (mostrarBotonSubir()) {
+    <button
+      type="button"
+      class="fixed right-5 bottom-5 z-40 flex size-12 cursor-pointer items-center justify-center rounded-full bg-marca-primaria text-marca-sobre-primaria shadow-cartoon transition hover:scale-110 hover:bg-marca-primaria-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-borde-foco sm:right-8 sm:bottom-8 sm:size-14"
+      aria-label="Volver al inicio de la vista"
+      title="Volver arriba"
+      (click)="volverAlInicio()"
+    >
+      <svg
+        class="size-6 stroke-[3]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M18 15l-6-6-6 6" />
+      </svg>
+    </button>
   }
 </div>

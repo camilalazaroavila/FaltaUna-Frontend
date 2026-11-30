@@ -269,17 +269,26 @@ describe('NavegacionOla (Unificado: Mobile con 5 columnas y Desktop vertical izq
     });
 
     it('aplica clase de ícono trofeo y mantiene el círculo y los ítemes centrados en el eje común', async () => {
+      // Testeamos resolución 1920
+      component['esPantallaGrande'].set(true);
       await router.navigateByUrl('/usuario/mis-cartas');
       fixture.detectChanges();
 
       const trofeoEl = fixture.nativeElement.querySelector('.nav-ola__icono-trofeo');
       expect(trofeoEl).toBeTruthy();
 
-      // Centro común X = 40 (en ancho 80px)
-      expect(component['transformCirculoDesktop']()).toContain('17px'); // 40 - 23 = 17
+      // Centro común X = 40 (en ancho 80px, círculo 46px -> 40 - 23 = 17)
+      expect(component['transformCirculoDesktop']()).toContain('17px');
+
+      // Testeamos resolución 1366
+      component['esPantallaGrande'].set(false);
+      fixture.detectChanges();
+      // Centro común X = 37 (en ancho 74px, círculo 42px -> 37 - 21 = 16)
+      expect(component['transformCirculoDesktop']()).toContain('16px');
     });
 
     it('incluye sangrado izquierdo en el SVG desktop para que la sombra inferior cubra hasta x=0', async () => {
+      component['esPantallaGrande'].set(true);
       await router.navigateByUrl('/usuario/mis-cartas');
       fixture.detectChanges();
 
@@ -290,6 +299,11 @@ describe('NavegacionOla (Unificado: Mobile con 5 columnas y Desktop vertical izq
       const pathDesktop = svgDesktop.querySelector('path');
       expect(pathDesktop).toBeTruthy();
       expect(pathDesktop.getAttribute('d')).toContain('M -14,0');
+
+      // En resolución 1366
+      component['esPantallaGrande'].set(false);
+      fixture.detectChanges();
+      expect(svgDesktop.getAttribute('viewBox')).toMatch(/^-14 0 88 /);
     });
   });
 });

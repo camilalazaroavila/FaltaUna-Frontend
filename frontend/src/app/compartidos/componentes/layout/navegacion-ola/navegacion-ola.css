@@ -218,8 +218,15 @@
 }
 
 .nav-ola__enlace-desktop {
-  width: 3.125rem;
-  height: 3.125rem;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+@media (min-width: 1536px) {
+  .nav-ola__enlace-desktop {
+    width: 3.125rem;
+    height: 3.125rem;
+  }
 }
 
 .nav-ola__enlace-mobile:focus-visible,
@@ -412,8 +419,15 @@ ng-icon[name="phosphorTrophyFill"] {
 }
 
 .nav-ola__icono-mascara--desktop {
-  width: 2rem;
-  height: 2rem;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+@media (min-width: 1536px) {
+  .nav-ola__icono-mascara--desktop {
+    width: 2rem;
+    height: 2rem;
+  }
 }
 
 .nav-ola__notificacion {

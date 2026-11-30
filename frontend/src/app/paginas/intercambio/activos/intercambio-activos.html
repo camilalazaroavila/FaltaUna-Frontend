@@ -3,7 +3,7 @@
 
   <main class="mx-auto flex w-full max-w-[140rem] min-h-0 flex-1 flex-col px-4 pt-2 pb-3 sm:px-6 sm:pb-4 lg:px-8">
     <!-- Botón Volver (lleva de nuevo al menú de intercambio) -->
-    <div class="shrink-0 pb-2">
+    <div class="shrink-0 pb-1">
       <a
         routerLink="/usuario/intercambio"
         class="inline-flex items-center gap-2 font-titulo text-sm tracking-[0.06em] text-combate-titulo uppercase transition-colors hover:opacity-80"
@@ -24,13 +24,20 @@
       </a>
     </div>
 
+    <!-- Título de la vista con estilo Buscar Coleccionistas -->
+    <div class="flex items-center gap-4 py-2 shrink-0 px-3 sm:px-0">
+      <h1 class="titulo-sombreado font-titulo text-2xl sm:text-3xl uppercase tracking-[0.04em]">
+        INTERCAMBIOS ACTIVOS
+      </h1>
+    </div>
+
     <!-- Pestañas: Enviadas y Recibidas alineadas con las tarjetas -->
     <div class="shrink-0 pb-2.5 sm:pb-3.5 px-3">
       <div class="inline-flex items-center rounded-full bg-[#082823]/60 p-1 backdrop-blur-sm border border-white/10 shadow-inner">
         <button
           type="button"
           (click)="cambiarPestana('enviadas')"
-          class="cursor-pointer rounded-full px-4 sm:px-5 py-1 sm:py-1.5 font-titulo text-sm sm:text-base min-[1440px]:text-lg font-black uppercase tracking-wider transition-all"
+          class="relative cursor-pointer rounded-full px-4 sm:px-5 py-1 sm:py-1.5 font-titulo text-sm sm:text-base min-[1440px]:text-lg font-black uppercase tracking-wider transition-all"
           [class.bg-white]="pestanaActiva() === 'enviadas'"
           [class.text-[#082823]]="pestanaActiva() === 'enviadas'"
           [class.shadow-md]="pestanaActiva() === 'enviadas'"
@@ -38,11 +45,20 @@
           [class.hover:text-white]="pestanaActiva() !== 'enviadas'"
         >
           Enviadas
+          @if (tieneNovedadEnviadas()) {
+            <span
+              class="absolute -top-1 -right-1 flex size-4.5 sm:size-5 items-center justify-center rounded-full bg-amber-400 text-[#072326] font-black text-xs font-titulo shadow-lg border-2 border-white animate-pulse"
+              title="Novedades en enviadas"
+              aria-label="Novedades en enviadas"
+            >
+              !
+            </span>
+          }
         </button>
         <button
           type="button"
           (click)="cambiarPestana('recibidas')"
-          class="cursor-pointer rounded-full px-4 sm:px-5 py-1 sm:py-1.5 font-titulo text-sm sm:text-base min-[1440px]:text-lg font-black uppercase tracking-wider transition-all"
+          class="relative cursor-pointer rounded-full px-4 sm:px-5 py-1 sm:py-1.5 font-titulo text-sm sm:text-base min-[1440px]:text-lg font-black uppercase tracking-wider transition-all"
           [class.bg-white]="pestanaActiva() === 'recibidas'"
           [class.text-[#082823]]="pestanaActiva() === 'recibidas'"
           [class.shadow-md]="pestanaActiva() === 'recibidas'"
@@ -50,6 +66,15 @@
           [class.hover:text-white]="pestanaActiva() !== 'recibidas'"
         >
           Recibidas
+          @if (tieneNovedadRecibidas()) {
+            <span
+              class="absolute -top-1 -right-1 flex size-4.5 sm:size-5 items-center justify-center rounded-full bg-amber-400 text-[#072326] font-black text-xs font-titulo shadow-lg border-2 border-white animate-pulse"
+              title="Novedades en recibidas"
+              aria-label="Novedades en recibidas"
+            >
+              !
+            </span>
+          }
         </button>
       </div>
     </div>
@@ -100,7 +125,8 @@
                   <app-tarjeta-usuario
                     [nombreUsuario]="nombreOtro(item)"
                     [seleccionado]="intercambioDetalle()?.id === item.id"
-                    [mostrarBadgeLupa]="true"
+                    [variante]="'blanca'"
+                    [mostrarBadgeLupa]="false"
                     [tieneNotificacion]="esNovedad(item)"
                     [compacto]="true"
                   >
@@ -112,9 +138,7 @@
                         </span>
                       } @else {
                         <span
-                          class="text-xs sm:text-sm font-bold tracking-wide transition-colors whitespace-nowrap select-none"
-                          [class.text-[#082823]]="intercambioDetalle()?.id === item.id"
-                          [class.text-white/90]="intercambioDetalle()?.id !== item.id"
+                          class="text-xs sm:text-sm font-bold tracking-wide transition-colors whitespace-nowrap select-none text-[#062420]"
                         >
                           Restan: {{ calcularDias(item.fechaVencimiento) }} {{ calcularDias(item.fechaVencimiento) === 1 ? 'día' : 'días' }}
                         </span>
@@ -145,17 +169,17 @@
   </main>
 </div>
 
-<!-- Template reutilizable del panel de detalle blanco (Imágenes 2 y 3) SIN barra de scroll -->
+<!-- Template reutilizable del panel de detalle blanco SIN barra de scroll -->
 <ng-template #detallePanelTpl>
-  <div class="panel-detalle-intercambio flex w-full max-w-sm lg:max-w-md min-[1440px]:max-w-lg flex-col items-center justify-center rounded-3xl bg-white p-3.5 sm:p-5 min-[1440px]:p-7 text-[#082823] shadow-2xl border border-white/20 overflow-hidden">
-    <h3 class="font-titulo text-xs sm:text-sm min-[1440px]:text-xl font-black uppercase tracking-wider text-[#082823] text-center leading-tight">
+  <div class="panel-detalle-intercambio flex w-full max-w-sm lg:max-w-md flex-col items-center justify-center rounded-3xl bg-white p-4 sm:p-5 text-[#082823] overflow-hidden">
+    <h3 class="font-titulo text-xs sm:text-sm font-black uppercase tracking-wider text-[#082823]/70 text-center leading-tight">
       INTERCAMBIO CON
     </h3>
-    <p class="font-titulo text-sm sm:text-lg min-[1440px]:text-2xl font-black uppercase tracking-wider text-[#22c55e] text-center mt-0.5 truncate max-w-full">
+    <p class="font-titulo text-base sm:text-lg lg:text-xl font-black uppercase tracking-wider text-[#22c55e] text-center mt-0.5 truncate max-w-full">
       {{ nombreOtroUsuarioDetalle() }}
     </p>
 
-    <p class="font-titulo text-[11px] sm:text-xs min-[1440px]:text-sm font-bold uppercase tracking-wide text-[#082823]/80 mt-1 sm:mt-1.5 min-[1440px]:mt-3 text-center">
+    <p class="font-titulo text-base sm:text-lg lg:text-xl font-black uppercase tracking-wider text-[#062420] mt-2 sm:mt-2.5 text-center">
       @if (pestanaActiva() === 'enviadas') {
         @if (intercambioDetalle()?.estado === 'EN_REVISION' || intercambioDetalle()?.estado === 'ACEPTADO') {
           Te propuso:
@@ -171,8 +195,8 @@
       }
     </p>
 
-    <!-- Vista previa de la carta ajustada proporcionalmente a la altura de pantalla -->
-    <div class="aspect-[5/7] w-28 sm:w-32 md:w-36 lg:w-[clamp(145px,23vh,185px)] min-[1440px]:w-48 my-1.5 sm:my-2 min-[1440px]:my-3 drop-shadow-xl flex items-center justify-center shrink-0">
+    <!-- Vista previa de la carta ajustada proporcionalmente para que entre sin agrandar la tarjeta -->
+    <div class="aspect-[5/7] w-28 sm:w-32 md:w-36 lg:w-40 min-[1440px]:w-44 my-2 sm:my-2.5 drop-shadow-xl flex items-center justify-center shrink-0">
       @if (cartaDetalle(); as carta) {
         <app-carta [carta]="carta" class="block w-full pointer-events-none" />
       } @else {
@@ -186,7 +210,7 @@
     <button
       type="button"
       (click)="verDetalleIntercambio(intercambioDetalle()!)"
-      class="mt-1 cursor-pointer rounded-full bg-[#22c55e] py-1.5 px-6 sm:py-2 sm:px-8 min-[1440px]:py-2.5 min-[1440px]:px-10 font-titulo text-xs sm:text-sm min-[1440px]:text-base font-black uppercase tracking-wider text-white shadow-md transition-all hover:bg-[#16a34a] hover:shadow-lg active:scale-95"
+      class="mt-2 cursor-pointer rounded-full bg-[#22c55e] py-1.5 px-7 sm:py-2 sm:px-8 font-titulo text-xs sm:text-sm font-black uppercase tracking-wider text-white shadow-md transition-all hover:bg-[#16a34a] hover:shadow-lg active:scale-95"
       title="Ver intercambio"
     >
       VER

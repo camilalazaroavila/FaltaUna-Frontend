@@ -202,7 +202,7 @@
       (click)="cerrarModalFavoritas()"
     >
       <div
-        class="relative flex w-full max-w-4xl max-h-[85vh] flex-col rounded-3xl border border-marca-acento/40 bg-[#072326] p-5 sm:p-6 shadow-2xl text-white overflow-hidden"
+        class="modal-favoritas-cartoon relative flex w-full max-w-4xl max-h-[85vh] flex-col rounded-3xl bg-[#072326] p-5 sm:p-6 shadow-2xl text-white overflow-hidden"
         (click)="$event.stopPropagation()"
       >
         <!-- Cabecera del modal -->
@@ -268,17 +268,6 @@
               </div>
             }
           </div>
-        </div>
-
-        <!-- Pie del modal -->
-        <div class="pt-3 border-t border-white/10 flex justify-end shrink-0">
-          <button
-            type="button"
-            (click)="cerrarModalFavoritas()"
-            class="cursor-pointer rounded-full bg-white/10 px-5 py-2 font-titulo text-xs uppercase tracking-wider text-white transition-colors hover:bg-white/20"
-          >
-            Cerrar
-          </button>
         </div>
       </div>
     </div>

@@ -211,23 +211,24 @@
             <div class="grilla-coleccionistas pb-4">
               @for (coleccionista of coleccionistas(); track coleccionista.id) {
                 <app-tarjeta-usuario
+                  variante="blanca"
                   [nombreUsuario]="coleccionista.nombreUsuario"
                   [avatarUrl]="coleccionista.avatarUrl ?? null"
                   [destacado]="(coleccionista.coincidenciasFavoritas ?? 0) > 0"
-                  [mostrarBadgeLupa]="true"
+                  [mostrarBadgeLupa]="false"
                 >
                   <!-- Badge destacado de favoritas arriba a la derecha -->
                   @if ((coleccionista.coincidenciasFavoritas ?? 0) > 0) {
                     <span
                       badge
-                      class="inline-flex items-center gap-1 rounded-full bg-yellow-400/20 px-2.5 py-0.5 text-[11px] font-bold text-yellow-300 border border-yellow-400/40 shadow-sm"
+                      class="inline-flex items-center gap-1 rounded-full bg-[#d1fae5] px-2.5 py-0.5 text-[11px] font-bold text-[#059669] uppercase tracking-wide"
                     >
-                      ★ {{ coleccionista.coincidenciasFavoritas }} {{ coleccionista.coincidenciasFavoritas === 1 ? 'deseada' : 'deseadas' }}
+                      {{ coleccionista.coincidenciasFavoritas }} {{ coleccionista.coincidenciasFavoritas === 1 ? 'DESEADA' : 'DESEADAS' }}
                     </span>
                   }
 
-                  <!-- Mensaje de estado / descripción -->
-                  <p info class="text-xs text-emerald-200/70 line-clamp-2 min-h-[2rem]">
+                  <!-- Mensaje de estado / descripción adaptado a fondo blanco -->
+                  <p info class="text-xs text-[#062420]/80 line-clamp-2 min-h-[2rem]">
                     {{ coleccionista.mensajeEstado }}
                   </p>
 
@@ -236,7 +237,7 @@
                     acciones
                     type="button"
                     (click)="iniciarIntercambio(coleccionista)"
-                    class="w-full sm:w-auto cursor-pointer rounded-full bg-[#22c55e] px-4 py-1.5 font-titulo text-xs font-bold uppercase tracking-wider text-[#062420] shadow-sm transition-all hover:bg-[#16a34a] hover:text-white active:scale-95"
+                    class="w-full sm:w-auto cursor-pointer rounded-full bg-[#22c55e] px-5 py-1.5 font-titulo text-xs font-bold uppercase tracking-wider text-[#062420] shadow-sm transition-all hover:bg-[#16a34a] hover:text-white active:scale-95"
                     [attr.aria-label]="'Intercambiar con ' + coleccionista.nombreUsuario"
                   >
                     Intercambiar

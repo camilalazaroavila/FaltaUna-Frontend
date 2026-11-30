@@ -15,3 +15,49 @@
     padding-bottom: 2.5rem;
   }
 }
+
+/* Optimización para resolución 1366x768 y pantallas con altura reducida:
+   Ajusta espaciados, sobre y tarjetas para que entren completamente en pantalla sin scroll */
+@media (min-width: 1024px) and (max-height: 850px), (min-width: 1200px) and (max-width: 1400px) {
+  .pity-vista__contenedor {
+    padding-top: 0 !important;
+    padding-bottom: 1rem !important;
+  }
+
+  .pity-vista__contenedor > div.pt-1 {
+    padding-top: 0 !important;
+  }
+
+  .pity-vista__contenedor h1 {
+    font-size: 1.75rem !important;
+  }
+
+  .pity-vista__contenedor main {
+    margin-top: 0.75rem !important;
+  }
+
+  .pity-vista__contenedor ul {
+    gap: 1rem !important;
+  }
+
+  .pity-vista__contenedor app-tarjeta-pity ::ng-deep article {
+    padding: 0.85rem 1rem !important;
+  }
+
+  .pity-vista__contenedor app-tarjeta-pity ::ng-deep .tarjeta-pity__sobre-aura app-sobre-marca {
+    width: 5.5rem !important;
+  }
+
+  .pity-vista__contenedor app-tarjeta-pity ::ng-deep .lg\:mb-4 {
+    margin-bottom: 0.5rem !important;
+  }
+
+  .pity-vista__contenedor app-tarjeta-pity ::ng-deep .tarjeta-pity__abanico {
+    height: 5.5rem !important;
+    width: 6.5rem !important;
+  }
+
+  .pity-vista__contenedor app-tarjeta-pity ::ng-deep .tarjeta-pity__abanico app-sobre-marca {
+    width: 4rem !important;
+  }
+}
