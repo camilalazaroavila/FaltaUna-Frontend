@@ -205,4 +205,47 @@ describe('MiBaraja', () => {
     expect(titulo).toBeTruthy();
     expect(titulo.textContent).toContain('Gestión de barajas');
   });
+
+  it('el botón para subir solo debe aparecer tras haber bajado en la vista', () => {
+    fixture.detectChanges();
+    // Al inicio está arriba de todo
+    expect(fixture.nativeElement.querySelector('button[title="Volver arriba"]')).toBeNull();
+
+    // Simula scroll hacia abajo
+    componente['mostrarBotonSubir'].set(true);
+    fixture.detectChanges();
+
+    const botonSubir = fixture.nativeElement.querySelector('button[title="Volver arriba"]');
+    expect(botonSubir).toBeTruthy();
+
+    const scrollToSpy = jest.spyOn(window, 'scrollTo').mockImplementation();
+    botonSubir.click();
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    scrollToSpy.mockRestore();
+  });
+
+  it('calcula el offset sticky superior adecuadamente en pantallas laptop vs desktop grande', () => {
+    fixture.detectChanges();
+    const panelEl = fixture.nativeElement.querySelector('.baraja__panel') as HTMLElement;
+    expect(panelEl).toBeTruthy();
+
+    // Caso 1: Desktop grande (1920x1080)
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1920 });
+    Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 1080 });
+    componente['recalcularStickyTop']();
+    expect(componente['stickyTop']()).toBe('1.25rem');
+
+    // Caso 2: Laptop (1366x768) con panel más alto que la ventana
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1366 });
+    Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 768 });
+    Object.defineProperty(panelEl, 'offsetHeight', { writable: true, configurable: true, value: 900 });
+    componente['recalcularStickyTop']();
+    // 768 - 900 - 20 = -152px
+    expect(componente['stickyTop']()).toBe('-152px');
+
+    // Caso 3: Pantalla pequeña / móvil (< 640px)
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 375 });
+    componente['recalcularStickyTop']();
+    expect(componente['stickyTop']()).toBeNull();
+  });
 });

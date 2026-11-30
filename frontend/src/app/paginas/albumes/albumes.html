@@ -34,10 +34,10 @@
     <div class="mt-2 flex flex-col gap-6 md:flex-row md:items-start">
       <!-- Listado de marcas (con buscador) -->
       <div
-        class="w-full md:block md:w-64 md:min-w-0 md:shrink-0"
+        class="w-full md:block md:w-64 md:min-w-0 md:shrink-0 md:sticky md:top-4 md:max-h-[calc(100vh-6rem)] md:flex md:flex-col"
         [class.hidden]="albumSeleccionado()"
       >
-        <div class="flex flex-col w-full gap-3 mb-3">
+        <div class="flex flex-col w-full gap-3 mb-3 shrink-0">
           <div class="relative min-w-0 w-full">
             <label class="sr-only" for="buscador-albumes">Buscar álbum o marca</label>
             <ng-icon
@@ -64,7 +64,7 @@
           />
         </div>
 
-        <div class="mt-3">
+        <div class="mt-3 flex-1 min-h-0 overflow-y-auto pr-1 albumes-lista-scroll">
           @if (cargandoAlbumes()) {
             <div class="flex flex-col gap-2" aria-hidden="true">
               @for (fila of [1, 2, 3]; track fila) {

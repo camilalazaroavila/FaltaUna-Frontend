@@ -60,6 +60,15 @@ export class IntercambioActivos implements OnInit {
     );
   });
 
+  // Notificación de novedades pendientes por pestaña
+  protected readonly tieneNovedadEnviadas = computed(() =>
+    this.intercambiosEnviados().some((i) => this.esNovedad(i)),
+  );
+
+  protected readonly tieneNovedadRecibidas = computed(() =>
+    this.intercambiosRecibidos().some((i) => this.esNovedad(i)),
+  );
+
   // Lista correspondiente a la pestaña activa
   protected readonly listaVisible = computed(() =>
     this.pestanaActiva() === 'enviadas'
@@ -131,9 +140,7 @@ export class IntercambioActivos implements OnInit {
   protected readonly nombreOtroUsuarioDetalle = computed(() => {
     const intercambio = this.intercambioDetalle();
     if (!intercambio) return '';
-    return this.pestanaActiva() === 'enviadas'
-      ? (intercambio.usuarioReceptorNombre || intercambio.receptor || '')
-      : (intercambio.usuarioOfertanteNombre || intercambio.ofertante || '');
+    return this.nombreOtro(intercambio);
   });
 
   ngOnInit(): void {

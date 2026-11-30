@@ -11,9 +11,20 @@
   min-width: 0;
 }
 
+/* Base desktop (se fija con sticky; en laptops se calibra dinámicamente con [style.top]) */
 @media (min-width: 640px) {
   .baraja__layout {
     grid-template-columns: 22rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .baraja__panel {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 1.25rem;
+    z-index: 20;
+    align-self: start;
   }
 }
 

@@ -1,21 +1,25 @@
 <article
   class="tarjeta-usuario relative border transition-all"
   [class.tarjeta-usuario--compacta]="compacto()"
+  [class.tarjeta-usuario--blanca]="variante() === 'blanca'"
+  [class.tarjeta-usuario--seleccionada]="seleccionado()"
   [class.p-2.5]="compacto()"
   [class.sm:p-3]="compacto()"
-  [class.rounded-3xl]="compacto()"
-  [class.p-3.5]="!compacto()"
-  [class.sm:p-4]="!compacto()"
-  [class.rounded-2xl]="!compacto()"
-  [class.border-yellow-400/50]="destacado() && !seleccionado()"
-  [class.bg-[#0a332d]]="destacado() && !seleccionado()"
-  [class.border-white/10]="!destacado() && !seleccionado()"
-  [class.bg-[#082823]]="!destacado() && !seleccionado()"
-  [class.bg-[#fef9c3]]="seleccionado()"
-  [class.border-[#fef08a]]="seleccionado()"
-  [class.text-[#072326]]="seleccionado()"
-  [class.shadow-lg]="seleccionado()"
-  [class.shadow-md]="!seleccionado()"
+  [class.rounded-3xl]="compacto() || variante() === 'blanca'"
+  [class.p-3.5]="!compacto() && variante() !== 'blanca'"
+  [class.sm:p-4]="!compacto() && variante() !== 'blanca'"
+  [class.p-4]="!compacto() && variante() === 'blanca'"
+  [class.sm:p-5]="!compacto() && variante() === 'blanca'"
+  [class.rounded-2xl]="!compacto() && variante() !== 'blanca'"
+  [class.border-yellow-400/50]="destacado() && !seleccionado() && variante() !== 'blanca'"
+  [class.bg-[#0a332d]]="destacado() && !seleccionado() && variante() !== 'blanca'"
+  [class.border-white/10]="!destacado() && !seleccionado() && variante() !== 'blanca'"
+  [class.bg-[#082823]]="!destacado() && !seleccionado() && variante() !== 'blanca'"
+  [class.bg-[#fef9c3]]="seleccionado() && variante() !== 'blanca'"
+  [class.border-[#fef08a]]="seleccionado() && variante() !== 'blanca'"
+  [class.text-[#072326]]="seleccionado() && variante() !== 'blanca'"
+  [class.shadow-lg]="seleccionado() && variante() !== 'blanca'"
+  [class.shadow-md]="!seleccionado() && variante() !== 'blanca'"
 >
   <!-- Indicador visual de alerta / actualización (!) -->
   @if (tieneNotificacion()) {
@@ -38,57 +42,82 @@
     class="tarjeta-usuario__avatar relative shrink-0"
     [class.size-12]="compacto()"
     [class.sm:size-14]="compacto()"
-    [class.size-14]="!compacto()"
-    [class.sm:size-16]="!compacto()"
+    [class.size-12]="!compacto() && variante() === 'blanca'"
+    [class.sm:size-14]="!compacto() && variante() === 'blanca'"
+    [class.size-14]="!compacto() && variante() !== 'blanca'"
+    [class.sm:size-16]="!compacto() && variante() !== 'blanca'"
   >
-    <div
-      class="flex size-full items-center justify-center overflow-hidden rounded-2xl transition-colors"
-      [class.bg-[#fef9c3]]="!seleccionado()"
-      [class.bg-[#082823]]="seleccionado()"
-    >
-      @if (avatarUrl()) {
-        <img
-          [src]="avatarUrl()"
-          [alt]="nombreUsuario()"
-          class="size-full object-cover"
-        />
-      } @else {
-        <svg
-          class="size-7 sm:size-8 transition-colors"
-          [class.text-[#082823]]="!seleccionado()"
-          [class.text-[#fef9c3]]="seleccionado()"
-          viewBox="0 0 24 24"
-          fill="currentColor"
+    @if (variante() === 'blanca') {
+      <div class="flex size-full items-center justify-center">
+        @if (avatarUrl()) {
+          <img
+            [src]="avatarUrl()"
+            [alt]="nombreUsuario()"
+            class="size-full object-cover rounded-full"
+          />
+        } @else {
+          <svg
+            class="size-11 sm:size-12 text-[#062420]"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+            />
+          </svg>
+        }
+      </div>
+    } @else {
+      <div
+        class="flex size-full items-center justify-center overflow-hidden rounded-2xl transition-colors"
+        [class.bg-[#fef9c3]]="!seleccionado()"
+        [class.bg-[#082823]]="seleccionado()"
+      >
+        @if (avatarUrl()) {
+          <img
+            [src]="avatarUrl()"
+            [alt]="nombreUsuario()"
+            class="size-full object-cover"
+          />
+        } @else {
+          <svg
+            class="size-7 sm:size-8 transition-colors"
+            [class.text-[#082823]]="!seleccionado()"
+            [class.text-[#fef9c3]]="seleccionado()"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+            />
+          </svg>
+        }
+      </div>
+
+      @if (mostrarBadgeLupa()) {
+        <span
+          class="absolute -bottom-1 -right-1 flex size-4.5 sm:size-5 items-center justify-center rounded-full p-0.5 text-white shadow transition-colors"
+          [class.bg-[#082823]]="!seleccionado()"
+          [class.bg-[#0a332d]]="seleccionado()"
           aria-hidden="true"
         >
-          <path
-            d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
-          />
-        </svg>
+          <svg
+            class="size-3 sm:size-3.5 text-emerald-300"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.35-4.35" />
+            <path d="M11 8v6M8 11h6" />
+          </svg>
+        </span>
       }
-    </div>
-
-    @if (mostrarBadgeLupa()) {
-      <span
-        class="absolute -bottom-1 -right-1 flex size-4.5 sm:size-5 items-center justify-center rounded-full p-0.5 text-white shadow transition-colors"
-        [class.bg-[#082823]]="!seleccionado()"
-        [class.bg-[#0a332d]]="seleccionado()"
-        aria-hidden="true"
-      >
-        <svg
-          class="size-3 sm:size-3.5 text-emerald-300"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="M21 21l-4.35-4.35" />
-          <path d="M11 8v6M8 11h6" />
-        </svg>
-      </span>
     }
   </div>
 
@@ -99,9 +128,18 @@
     [class.sm:pr-20]="!compacto()"
   >
     <h2
-      class="font-titulo text-sm sm:text-base font-bold truncate transition-colors leading-tight"
-      [class.text-white]="!seleccionado()"
-      [class.text-[#072326]]="seleccionado()"
+      class="font-titulo font-black truncate transition-colors leading-tight"
+      [class.text-lg]="variante() === 'blanca' && compacto()"
+      [class.sm:text-xl]="variante() === 'blanca' && compacto()"
+      [class.md:text-2xl]="variante() === 'blanca' && compacto()"
+      [class.text-xl]="variante() === 'blanca' && !compacto()"
+      [class.sm:text-2xl]="variante() === 'blanca' && !compacto()"
+      [class.lg:text-3xl]="variante() === 'blanca' && !compacto()"
+      [class.text-sm]="variante() !== 'blanca' && compacto()"
+      [class.text-base]="variante() !== 'blanca' && !compacto()"
+      [class.text-white]="!seleccionado() && variante() !== 'blanca'"
+      [class.text-[#062420]]="variante() === 'blanca'"
+      [class.text-[#072326]]="seleccionado() && variante() !== 'blanca'"
     >
       {{ nombreUsuario() }}
     </h2>

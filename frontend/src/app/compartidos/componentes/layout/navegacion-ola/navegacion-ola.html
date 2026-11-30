@@ -197,17 +197,17 @@
     class="nav-ola--desktop"
     [class.nav-ola--desktop-forzada]="vistaForzada() === 'desktop'"
     [class.nav-ola--desktop-oculta]="vistaForzada() === 'mobile'"
-    [style.--ola-ancho-desktop]="anchoDesktop + 'px'"
+    [style.--ola-ancho-desktop]="anchoDesktop() + 'px'"
     [style.--ola-alto-desktop]="altoDesktop() + 'px'"
-    [style.--ola-sangrado-desktop]="sangradoDesktop + 'px'"
-    [style.--ola-paso-desktop]="pasoDesktop + 'px'"
-    [style.--ola-margen-desktop]="margenDesktop + 'px'"
-    [style.--ola-circulo]="circuloDesktop + 'px'"
+    [style.--ola-sangrado-desktop]="sangradoDesktop() + 'px'"
+    [style.--ola-paso-desktop]="pasoDesktop() + 'px'"
+    [style.--ola-margen-desktop]="margenDesktop() + 'px'"
+    [style.--ola-circulo]="circuloDesktop() + 'px'"
     (mouseleave)="alSalirMouseDesktop()"
   >
     <div class="nav-ola__cuerpo-desktop">
       <svg class="nav-ola__svg-desktop"
-        [attr.viewBox]="'-' + sangradoDesktop + ' 0 ' + (anchoDesktop + sangradoDesktop) + ' ' + altoDesktop()"
+        [attr.viewBox]="'-' + sangradoDesktop() + ' 0 ' + (anchoDesktop() + sangradoDesktop()) + ' ' + altoDesktop()"
         focusable="false" aria-hidden="true">
         <path class="nav-ola__svg-relleno" [attr.d]="rutaSvgDesktop()" />
       </svg>
@@ -244,7 +244,7 @@
               } @else if (destino.icono) {
                 <ng-icon
                   [name]="destino.icono"
-                  [size]="destino.icono === 'phosphorTrophyFill' ? '2.15rem' : '1.45rem'"
+                  [size]="destino.icono === 'phosphorTrophyFill' ? (esPantallaGrande() ? '2.15rem' : '1.9rem') : (esPantallaGrande() ? '1.45rem' : '1.35rem')"
                   [class.nav-ola__icono-trofeo]="destino.icono === 'phosphorTrophyFill'"
                   aria-hidden="true"
                 />
@@ -304,8 +304,8 @@
       type="button"
       class="nav-ola__circulo-desktop"
       [class.nav-ola__circulo-desktop--interactivo]="destinoO && !destinoO.deshabilitado"
-      [style.width.px]="circuloDesktop"
-      [style.height.px]="circuloDesktop"
+      [style.width.px]="circuloDesktop()"
+      [style.height.px]="circuloDesktop()"
       [style.opacity]="aparicionDesktop() > 0.02 ? 1 : 0"
       [style.transform]="transformCirculoDesktop()"
       [attr.aria-label]="destinoO ? destinoO.etiqueta : null"
@@ -320,7 +320,7 @@
       } @else if (destinoO?.icono) {
         <ng-icon
           [name]="destinoO!.icono!"
-          [size]="destinoO!.icono === 'phosphorTrophyFill' ? '2.35rem' : '1.55rem'"
+          [size]="destinoO!.icono === 'phosphorTrophyFill' ? (esPantallaGrande() ? '2.35rem' : '2.1rem') : (esPantallaGrande() ? '1.55rem' : '1.45rem')"
           [class.nav-ola__icono-trofeo]="destinoO!.icono === 'phosphorTrophyFill'"
         />
       }

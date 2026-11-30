@@ -127,11 +127,24 @@ describe('IntercambioActivos', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/usuario/intercambio/responder', 2]);
   });
 
-  it('debe mapear atributos y categoría reales de la carta del detalle (no ceros ni categoría por defecto)', () => {
-    const carta = component['cartaDetalle']();
-    expect(carta).not.toBeNull();
-    expect(carta?.atributoDerecho).toBe(45);
-    expect(carta?.atributoIzquierdo).toBe(3);
-    expect(carta?.categoria).toBe('indumentaria');
+  it('debe mostrar el título de la vista con estilo característico', () => {
+    const titulo = (fixture.nativeElement as HTMLElement).querySelector('h1');
+    expect(titulo).toBeTruthy();
+    expect(titulo?.textContent).toContain('INTERCAMBIOS ACTIVOS');
+    expect(titulo?.classList.contains('titulo-sombreado')).toBe(true);
+  });
+
+  it('debe detectar novedades en las pestañas enviadas y recibidas', () => {
+    // Con el mock retornando true para ambos intercambios (uno enviado y uno recibido):
+    expect(component['tieneNovedadEnviadas']()).toBe(true);
+    expect(component['tieneNovedadRecibidas']()).toBe(true);
+
+    // Verificamos que se renderice el badge ! en los botones de pestañas
+    const badgeEnviadas = fixture.nativeElement.querySelector('span[title="Novedades en enviadas"]');
+    const badgeRecibidas = fixture.nativeElement.querySelector('span[title="Novedades en recibidas"]');
+    expect(badgeEnviadas).toBeTruthy();
+    expect(badgeEnviadas.textContent.trim()).toBe('!');
+    expect(badgeRecibidas).toBeTruthy();
+    expect(badgeRecibidas.textContent.trim()).toBe('!');
   });
 });

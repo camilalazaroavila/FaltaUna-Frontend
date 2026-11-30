@@ -82,6 +82,26 @@
   box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.4);
 }
 
+/* Variante Blanca con borde característico cartoon (verde oscuro a la derecha y abajo) */
+.tarjeta-usuario--blanca {
+  background-color: #ffffff !important;
+  border-radius: 1.5rem !important;
+  border: 1px solid rgba(6, 36, 32, 0.12) !important;
+  box-shadow: 6px 6px 0px 0px #062420 !important;
+}
+
+.tarjeta-usuario--blanca:hover {
+  transform: translateY(-2px);
+  box-shadow: 8px 8px 0px 0px #062420 !important;
+}
+
+.tarjeta-usuario--blanca.tarjeta-usuario--seleccionada {
+  background-color: #fef9c3 !important;
+  border-color: #062420 !important;
+  transform: translateY(-2px);
+  box-shadow: 8px 8px 0px 0px #062420 !important;
+}
+
 .tarjeta-usuario__info {
   display: flex;
   flex-direction: column;

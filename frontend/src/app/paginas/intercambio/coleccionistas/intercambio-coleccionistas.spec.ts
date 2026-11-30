@@ -69,7 +69,7 @@ describe('IntercambioColeccionistas', () => {
 
   it('debe mostrar el badge de cartas favoritas para usuarios con coincidencias', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('★ 2 deseadas');
+    expect(compiled.textContent).toContain('2 DESEADAS');
   });
 
   it('debe contener las secciones de filtro Álbumes y Categorías con checkboxes', () => {

@@ -30,4 +30,5 @@ export class TarjetaUsuario {
   readonly mostrarBadgeLupa = input<boolean>(true);
   readonly tieneNotificacion = input<boolean>(false);
   readonly compacto = input<boolean>(false);
+  readonly variante = input<'default' | 'blanca'>('default');
 }

@@ -5,6 +5,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  HostListener,
   PLATFORM_ID,
   computed,
   effect,
@@ -32,22 +33,49 @@ import {
 import { limpiarUrlNavegacion, tieneNavUsuario } from './navegacion-ola.rutas';
 
 /** Geometría de la ola (px). Única fuente: la usan el trazo SVG y el CSS (variables inline). */
+export interface GeometriaDesktopOla {
+  readonly circulo: number;
+  readonly holgura: number;
+  readonly hombro: number;
+  readonly anchoDesktop: number;
+  readonly centroXDesktop: number;
+  readonly pasoDesktop: number;
+  readonly margenDesktop: number;
+  readonly radioEsquinaDesktop: number;
+  readonly sangradoIzquierdoDesktop: number;
+}
+
+export const GEO_DESKTOP_1920: GeometriaDesktopOla = {
+  circulo: 46,
+  holgura: 6,
+  hombro: 24,
+  anchoDesktop: 80,
+  centroXDesktop: 40,
+  pasoDesktop: 70,
+  margenDesktop: 46,
+  radioEsquinaDesktop: 20,
+  sangradoIzquierdoDesktop: 14,
+};
+
+export const GEO_DESKTOP_1366: GeometriaDesktopOla = {
+  circulo: 42,
+  holgura: 6,
+  hombro: 22,
+  anchoDesktop: 74,
+  centroXDesktop: 37,
+  pasoDesktop: 62,
+  margenDesktop: 32,
+  radioEsquinaDesktop: 18,
+  sangradoIzquierdoDesktop: 14,
+};
+
 const OLA = {
-  circulo: 46,              // diámetro del círculo activo
-  holgura: 6,               // separación constante círculo ↔ curva
-  hombro: 24,               // tramo suave entre el borde recto y la curva
   altoMobile: 76,
   centroYMobile: 31,        // altura del centro del círculo dentro de la barra (px). Más alto = hueco más profundo
   radioEsquinaMobile: 14,
   paddingLateralMobile: 12,
   jugarRadio: 29,           // mitad del botón Jugar (3.625rem ≈ 58 px)
   respiro: 4,
-  anchoDesktop: 80,
-  centroXDesktop: 40,       // centro horizontal común para los ítemes y el círculo
-  pasoDesktop: 70,          // alto de cada ítem (más aire vertical entre destinos)
-  margenDesktop: 46,        // aire arriba y abajo
-  radioEsquinaDesktop: 20,  // lado que da al contenido
-  sangradoIzquierdoDesktop: 14, // sangrado hacia la izquierda para que la sombra cartoon inferior cubra hasta x=0 sin corte
 } as const;
 
 const n = (v: number): number => Math.round(v * 100) / 100;
@@ -61,8 +89,8 @@ function geometriaMobile(W: number, xc: number | null): { trazo: string; circulo
     OLA.paddingLateralMobile + colW / 2 - rE,
     colW - OLA.jugarRadio - OLA.respiro,
   );
-  const R = Math.max(20, Math.min(OLA.circulo / 2 + OLA.holgura, limite - 5));
-  const circulo = Math.max(28, (R - OLA.holgura) * 2);
+  const R = Math.max(20, Math.min(GEO_DESKTOP_1920.circulo / 2 + GEO_DESKTOP_1920.holgura, limite - 5));
+  const circulo = Math.max(28, (R - GEO_DESKTOP_1920.holgura) * 2);
   const cierre = `H ${n(W - rE)} A ${rE},${rE} 0 0 1 ${n(W)},${rE} V ${H} H 0 V ${rE} A ${rE},${rE} 0 0 1 ${rE},0 Z`;
 
   if (xc === null) {
@@ -71,7 +99,7 @@ function geometriaMobile(W: number, xc: number | null): { trazo: string; circulo
 
   // Hueco en U: baja casi vertical, rodea el círculo por abajo y vuelve a subir.
   const yc = OLA.centroYMobile;
-  const w = Math.min(R + OLA.hombro, limite);
+  const w = Math.min(R + GEO_DESKTOP_1920.hombro, limite);
   const x0 = xc - w;
   const x1 = xc + w;
   const xi = xc - R;
@@ -89,9 +117,9 @@ function geometriaMobile(W: number, xc: number | null): { trazo: string; circulo
 }
 
 /** Trazo de la barra lateral IZQUIERDA: borde izquierdo recto, la ola se interna abrazando el círculo. */
-function trazoDesktop(A: number, H: number, yc: number, k: number): string {
-  const rE = OLA.radioEsquinaDesktop;
-  const sangrado = OLA.sangradoIzquierdoDesktop;
+function trazoDesktop(A: number, H: number, yc: number, k: number, geo: GeometriaDesktopOla): string {
+  const rE = geo.radioEsquinaDesktop;
+  const sangrado = geo.sangradoIzquierdoDesktop;
   const s = Math.min(Math.max(k, 0), 1.05);
   const arriba = `M -${sangrado},0 H ${n(A - rE)} A ${rE},${rE} 0 0 1 ${A},${rE}`;
   const abajo = `V ${n(H - rE)} A ${rE},${rE} 0 0 1 ${n(A - rE)},${H} H -${sangrado} Z`;
@@ -100,9 +128,9 @@ function trazoDesktop(A: number, H: number, yc: number, k: number): string {
     return `${arriba} ${abajo}`;
   }
 
-  const Xc = OLA.centroXDesktop;
-  const R = (OLA.circulo / 2 + OLA.holgura) * s;
-  const hombro = OLA.hombro * s;
+  const Xc = geo.centroXDesktop;
+  const R = (geo.circulo / 2 + geo.holgura) * s;
+  const hombro = geo.hombro * s;
   const dx = (A - Xc) * s;
   const xApex = A - (A - (Xc - R)) * s;
   const xArc = A - dx;
@@ -202,27 +230,46 @@ export class NavegacionOla {
   );
   protected readonly rutaSvgMobile = computed(() => this.geoMobile().trazo);
 
-  // ── Desktop (geometría fija: no se mide nada del DOM) ──
-  protected readonly anchoDesktop = OLA.anchoDesktop;
-  protected readonly sangradoDesktop = OLA.sangradoIzquierdoDesktop;
-  protected readonly pasoDesktop = OLA.pasoDesktop;
-  protected readonly margenDesktop = OLA.margenDesktop;
-  protected readonly circuloDesktop = OLA.circulo;
-  protected readonly altoDesktop = computed(
-    () => this.destinosMapeados().length * OLA.pasoDesktop + 2 * OLA.margenDesktop,
+  // ── Desktop (geometría responsive: 1920 original vs 1366 calibrada) ──
+  protected readonly esPantallaGrande = signal(
+    typeof window !== 'undefined' ? window.innerWidth >= 1600 : true,
   );
-  protected readonly posicionOlaDesktopY = signal(OLA.margenDesktop + OLA.pasoDesktop / 2);
+
+  @HostListener('window:resize')
+  protected alCambiarResolucion(): void {
+    if (typeof window !== 'undefined') {
+      const grande = window.innerWidth >= 1600;
+      if (this.esPantallaGrande() !== grande) {
+        this.esPantallaGrande.set(grande);
+      }
+    }
+  }
+
+  protected readonly geoDesktop = computed<GeometriaDesktopOla>(() =>
+    this.esPantallaGrande() ? GEO_DESKTOP_1920 : GEO_DESKTOP_1366,
+  );
+
+  protected readonly anchoDesktop = computed(() => this.geoDesktop().anchoDesktop);
+  protected readonly sangradoDesktop = computed(() => this.geoDesktop().sangradoIzquierdoDesktop);
+  protected readonly pasoDesktop = computed(() => this.geoDesktop().pasoDesktop);
+  protected readonly margenDesktop = computed(() => this.geoDesktop().margenDesktop);
+  protected readonly circuloDesktop = computed(() => this.geoDesktop().circulo);
+  protected readonly altoDesktop = computed(
+    () => this.destinosMapeados().length * this.pasoDesktop() + 2 * this.margenDesktop(),
+  );
+  protected readonly posicionOlaDesktopY = signal(GEO_DESKTOP_1920.margenDesktop + GEO_DESKTOP_1920.pasoDesktop / 2);
   protected readonly aparicionDesktop = signal(0);            // 0 = sin ola, 1 = ola completa
   protected readonly destinoOlaDesktop = signal<DestinoNavegacionOla | null>(null);
-  private readonly proxyDesktop = { y: OLA.margenDesktop + OLA.pasoDesktop / 2, k: 0 };
+  private readonly proxyDesktop = { y: GEO_DESKTOP_1920.margenDesktop + GEO_DESKTOP_1920.pasoDesktop / 2, k: 0 };
 
-  protected readonly rutaSvgDesktop = computed(() =>
-    trazoDesktop(OLA.anchoDesktop, this.altoDesktop(), this.posicionOlaDesktopY(), this.aparicionDesktop()),
-  );
-  protected readonly transformCirculoDesktop = computed(
-    () =>
-      `translate3d(${OLA.centroXDesktop - OLA.circulo / 2}px, ${this.posicionOlaDesktopY() - OLA.circulo / 2}px, 0) scale(${this.aparicionDesktop()})`,
-  );
+  protected readonly rutaSvgDesktop = computed(() => {
+    const g = this.geoDesktop();
+    return trazoDesktop(g.anchoDesktop, this.altoDesktop(), this.posicionOlaDesktopY(), this.aparicionDesktop(), g);
+  });
+  protected readonly transformCirculoDesktop = computed(() => {
+    const g = this.geoDesktop();
+    return `translate3d(${g.centroXDesktop - g.circulo / 2}px, ${this.posicionOlaDesktopY() - g.circulo / 2}px, 0) scale(${this.aparicionDesktop()})`;
+  });
 
   protected readonly hoverDesktopIndex = signal<number | null>(null);
 
@@ -427,7 +474,7 @@ export class NavegacionOla {
   }
 
   private centroYDesktop(i: number): number {
-    return OLA.margenDesktop + (i + 0.5) * OLA.pasoDesktop;
+    return this.margenDesktop() + (i + 0.5) * this.pasoDesktop();
   }
 
   private moverOlaDesktop(idx: number | null): void {

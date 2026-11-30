@@ -2,9 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  HostListener,
   computed,
+  effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import type { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -230,6 +234,33 @@ export class MiBaraja {
       });
 
     this.cargarMazos();
+
+    let observer: ResizeObserver | null = null;
+    effect((onCleanup) => {
+      const el = this.panelBaraja()?.nativeElement;
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+      if (!el || typeof window === 'undefined') {
+        return;
+      }
+      this.recalcularStickyTop();
+
+      if (typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(() => {
+          this.recalcularStickyTop();
+        });
+        observer.observe(el);
+      }
+
+      onCleanup(() => {
+        if (observer) {
+          observer.disconnect();
+          observer = null;
+        }
+      });
+    });
   }
 
   protected cargarMazos(): void {
@@ -359,5 +390,59 @@ export class MiBaraja {
   }
   protected cerrarPopup(): void {
     this.cartaPopup.set(null);
+  }
+  protected readonly mostrarBotonSubir = signal(false);
+  protected readonly panelBaraja = viewChild<ElementRef<HTMLElement>>('panelBaraja');
+  protected readonly stickyTop = signal<string | null>(null);
+
+  protected recalcularStickyTop(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const el = this.panelBaraja()?.nativeElement;
+    if (!el) {
+      return;
+    }
+    const anchoVentana = window.innerWidth;
+    const altoVentana = window.innerHeight;
+
+    // En móviles / vista apilada (< 640px)
+    if (anchoVentana < 640) {
+      this.stickyTop.set(null);
+      return;
+    }
+
+    // En pantallas grandes (>= 1600px y altura cómoda > 850px) dejarlo como estaba arriba
+    if (anchoVentana >= 1600 && altoVentana > 850) {
+      this.stickyTop.set('1.25rem');
+      return;
+    }
+
+    // En pantallas de 1366 / laptops donde el panel no entra completo con top normal:
+    // Se calcula un top negativo para que el usuario scrollee hasta el final del panel
+    // y allí se vuelva fijo, manteniendo visibles las cartas elegidas y el botón de guardar.
+    const altoPanel = el.offsetHeight;
+    if (altoPanel > 0 && altoPanel + 30 > altoVentana) {
+      const topCalculado = altoVentana - altoPanel - 20;
+      this.stickyTop.set(`${topCalculado}px`);
+    } else {
+      this.stickyTop.set('1.25rem');
+    }
+  }
+
+  @HostListener('window:resize')
+  protected alRedimensionarVentana(): void {
+    this.recalcularStickyTop();
+  }
+
+  @HostListener('window:scroll')
+  protected alScrollearVentana(): void {
+    if (typeof window !== 'undefined') {
+      this.mostrarBotonSubir.set(window.scrollY > 250);
+    }
+  }
+
+  protected volverAlInicio(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

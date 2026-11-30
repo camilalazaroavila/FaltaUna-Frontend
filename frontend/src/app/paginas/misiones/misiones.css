@@ -69,3 +69,57 @@
     position: static;
   }
 }
+
+/* Optimización para resolución 1366x768 y pantallas con altura reducida:
+   Ajusta espaciados y dimensiones para que el contenido entre sin necesidad de scroll */
+@media (min-width: 1024px) and (max-height: 850px), (min-width: 1200px) and (max-width: 1400px) {
+  .misiones__area {
+    padding-top: 0 !important;
+    padding-bottom: 0.75rem !important;
+  }
+
+  .misiones__cabecera {
+    gap: 0.5rem;
+    margin-top: 0.25rem !important;
+  }
+
+  .misiones__cabecera-diaria {
+    column-gap: 1.5rem;
+    row-gap: 0.25rem;
+  }
+
+  .misiones__lista {
+    gap: 0.625rem 1.25rem !important;
+  }
+
+  .misiones__area main {
+    margin-top: 0.5rem !important;
+  }
+
+  .misiones__lista app-tarjeta-mision ::ng-deep article {
+    min-height: 5rem !important;
+    padding: 0.625rem 1rem !important;
+    gap: 0.75rem !important;
+  }
+
+  .misiones__lista app-tarjeta-mision ::ng-deep .tarjeta-mision__sobre app-sobre-marca > button,
+  .misiones__lista app-tarjeta-mision ::ng-deep .tarjeta-mision__sobre app-sobre-marca > div {
+    width: 3.25rem !important;
+    min-width: 2.25rem !important;
+    min-height: 2.25rem !important;
+  }
+
+  .misiones__lista app-tarjeta-mision ::ng-deep h3 {
+    font-size: 0.95rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .misiones__col-izq h1 {
+    font-size: 1.6rem !important;
+  }
+
+  .misiones__col-izq [role="tablist"] button {
+    padding: 0.35rem 0.85rem !important;
+    font-size: 0.85rem !important;
+  }
+}

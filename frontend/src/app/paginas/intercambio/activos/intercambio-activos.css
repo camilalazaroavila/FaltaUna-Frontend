@@ -8,8 +8,15 @@
   background-attachment: fixed;
 }
 
+/* Sombra tipo Buscar Coleccionistas / Mis cartas */
+.titulo-sombreado {
+  color: var(--marca-acento, #fef08a);
+  text-shadow: 3px 3px 0 color-mix(in srgb, var(--color-verde-jugador, #22c55e) 55%, #072326);
+}
+
 .panel-detalle-intercambio {
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  border: 2px solid #062420 !important;
+  box-shadow: 8px 8px 0px 0px #062420 !important;
 }
 
 @media (max-height: 680px) {
