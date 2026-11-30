@@ -34,9 +34,29 @@
 }
 
 @media (max-width: 639px) {
+    :host {
+        max-width: 7.5rem;
+    }
+
     .ticket {
-        gap: 0.2rem;
+        height: 1.7rem;
+        max-height: 1.7rem;
+        gap: 0.22rem;
         padding-inline: 0.45rem;
+    }
+
+    .ticket--completa {
+        gap: 0.25rem;
+        padding: 0.15rem 0.45rem;
+    }
+
+    .ticket-numero {
+        font-size: 0.85rem;
+        line-height: 1;
+    }
+
+    .ticket-leyenda {
+        font-size: 0.6rem;
     }
 
     .ticket ng-icon {

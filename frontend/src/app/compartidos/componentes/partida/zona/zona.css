@@ -141,12 +141,16 @@
 }
 
 @media (max-width: 768px) {
-  .zona-indicadores-categoria {
-    transform: translateY(-50%) scale(0.72);
-    transform-origin: center;
+  .zona-slots { margin-bottom: 0.5rem; }
+  .zona-slots--propio { margin-top: 0.5rem; }
+  .zona-indicadores-categoria--izq { right: 92%; }
+  .zona-indicadores-categoria--der { left: 92%; }
+  .burbuja-modificador-sutil {
+    font-size: 0.5rem;
+    padding: 0.05rem 0.22rem;
+    top: -0.22rem;
+    right: -0.15rem;
   }
-  .zona-indicadores-categoria--izq { right: calc(100% - 0.25rem); }
-  .zona-indicadores-categoria--der { left: calc(100% - 0.25rem); }
 }
 
 .burbuja-puntaje {

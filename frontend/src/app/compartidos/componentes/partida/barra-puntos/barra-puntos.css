@@ -202,7 +202,8 @@
     }
 
     .barra-contenedor--horizontal .barra-cuerpo {
-        min-width: 0;
+        flex: 1 1 auto;
+        min-width: 5.25rem;
         width: 100%;
         max-width: 11.5rem;
         height: 1.85rem;
@@ -214,5 +215,31 @@
 
     .barra-meta {
         font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 639px) {
+    .barra-contenedor--horizontal {
+        gap: 0.3rem;
+        justify-content: flex-start;
+    }
+
+    .barra-etiqueta {
+        font-size: 0.68rem;
+        padding-inline: 0.4rem;
+        padding-block: 0.08rem;
+    }
+
+    .barra-contenedor--horizontal .barra-cuerpo {
+        min-width: 5.25rem;
+        height: 1.65rem;
+    }
+
+    .barra-numero {
+        font-size: 0.8rem;
+    }
+
+    .barra-meta {
+        font-size: 0.68rem;
     }
 }

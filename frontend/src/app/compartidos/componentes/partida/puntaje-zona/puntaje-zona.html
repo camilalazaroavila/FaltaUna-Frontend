@@ -1,5 +1,5 @@
 <span #insignia [class]="clases()">
-  <span class="font-interfaz text-[0.6rem] sm:text-etiqueta font-bold tracking-wider uppercase opacity-90">
+  <span class="puntaje-etiqueta font-interfaz text-[0.55rem] sm:text-etiqueta font-bold tracking-wider uppercase opacity-90">
     {{ lado() === 'propio' ? 'Vos' : 'Rival' }}
   </span>
   <span #numero class="puntaje-numero inline-block font-titulo text-xs sm:text-subtitulo leading-none tabular-nums">
@@ -7,19 +7,19 @@
   </span>
   @if (estado() === 'ganando' && diferencia() > 0) {
     <span
-      class="rounded-pildora bg-white/25 px-1 py-0.5 font-titulo text-[0.6rem] sm:text-etiqueta font-bold leading-none tracking-tight text-white drop-shadow-sm"
+      class="puntaje-delta rounded-pildora bg-white/25 px-1 py-0.5 font-titulo text-[0.55rem] sm:text-etiqueta font-bold leading-none tracking-tight text-white drop-shadow-sm"
       aria-hidden="true"
     >
       +{{ diferencia() }}
     </span>
   } @else if (estado() === 'perdiendo' && diferencia() > 0) {
     <span
-      class="rounded-pildora bg-black/25 px-1 py-0.5 font-titulo text-[0.6rem] sm:text-etiqueta font-bold leading-none tracking-tight opacity-90"
+      class="puntaje-delta rounded-pildora bg-black/25 px-1 py-0.5 font-titulo text-[0.55rem] sm:text-etiqueta font-bold leading-none tracking-tight opacity-90"
       aria-hidden="true"
     >
       -{{ diferencia() }}
     </span>
   } @else {
-    <span class="font-titulo text-[0.6rem] sm:text-etiqueta" aria-hidden="true">{{ simbolo() }}</span>
+    <span class="puntaje-simbolo font-titulo text-[0.55rem] sm:text-etiqueta" aria-hidden="true">{{ simbolo() }}</span>
   }
 </span>
