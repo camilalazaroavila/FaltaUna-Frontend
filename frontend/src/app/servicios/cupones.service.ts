@@ -22,11 +22,16 @@ const CATEGORIA_BACKEND_A_FRONT: Record<string, CategoriaCupon> = {
   gastronomia: 'gastronomia',
   indumentaria: 'indumentaria',
   entretenimiento: 'entretenimiento',
+  'tecnología': 'tecnologia',
   tecnologia: 'tecnologia',
   deco: 'deco',
+  'decoración': 'deco',
   decoracion: 'deco',
+  'cosmética': 'cosmetica',
   cosmetica: 'cosmetica',
+  'cosméticos': 'cosmetica',
   cosmeticos: 'cosmetica',
+  'música': 'musica',
   musica: 'musica',
 };
 
@@ -36,7 +41,11 @@ function categoriaDesdeBackend(valor: string | null | undefined): CategoriaCupon
     return null;
   }
   const clave = valor.trim().toLowerCase();
-  return CATEGORIA_BACKEND_A_FRONT[clave] ?? null;
+  if (CATEGORIA_BACKEND_A_FRONT[clave]) {
+    return CATEGORIA_BACKEND_A_FRONT[clave];
+  }
+  const sinAcentos = clave.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return CATEGORIA_BACKEND_A_FRONT[sinAcentos] ?? null;
 }
 
 @Injectable({

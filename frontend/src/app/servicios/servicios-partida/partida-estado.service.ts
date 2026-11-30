@@ -130,7 +130,7 @@ export class PartidaEstadoService {
 
   // ── MOCK: valores fijos, sin cálculo de victoria por 100 (§10 pendiente) ──
   private readonly estadoTurno = signal(3);
-  private readonly estadoSegundos = signal(180);
+  private readonly estadoSegundos = signal(300);
   /** El máximo de tickets es el turno actual. */
   private readonly estadoTickets = signal(3);
   private readonly estadoTicketsMaximos = signal(3);
@@ -471,7 +471,7 @@ export class PartidaEstadoService {
     this.estadoLugares.set(crearLugaresIniciales());
     this.estadoManoPropia.set(crearManoInicial());
     this.estadoTurno.set(3);
-    this.estadoSegundos.set(180);
+    this.estadoSegundos.set(300);
     this.estadoTickets.set(3);
     this.estadoTicketsMaximos.set(3);
     this.estadoBarraPropia.set(42);

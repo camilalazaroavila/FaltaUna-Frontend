@@ -85,16 +85,42 @@ export class Albumes implements OnInit {
     if (!actual || this.completandoDemo()) return;
 
     this.completandoDemo.set(true);
+
+    // Actualización optimista dinámica para que la barra y el álbum se llenen al mismo tiempo
+    const albumCompletado: ResumenAlbum = {
+      ...actual,
+      obtenidas: actual.total,
+      porcentaje: 100,
+    };
+    this.albumSeleccionado.set(albumCompletado);
+    this.albumes.update((prev) =>
+      prev.map((a) => (a.id === actual.id ? albumCompletado : a)),
+    );
+    this.detalle.update((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        ...albumCompletado,
+        cartas: prev.cartas.map((c) => ({
+          ...c,
+          obtenida: true,
+          cantidad: Math.max(c.cantidad, 1),
+        })),
+      };
+    });
+
     this.servicio.completarAlbumDemo(actual.id).subscribe({
       next: () => {
         this.completandoDemo.set(false);
         toast.success(`¡Álbum "${actual.nombreColeccion}" completado! Ya podés canjear tu cupón.`);
         this.cargarAlbumes();
-        this.cargarDetalle(actual.id);
+        this.refrescarDetalleSilencioso(actual.id);
       },
       error: () => {
         this.completandoDemo.set(false);
         toast.error('No se pudo completar el álbum.');
+        this.cargarAlbumes();
+        this.cargarDetalle(actual.id);
       },
     });
   }
@@ -183,6 +209,16 @@ export class Albumes implements OnInit {
 
     if (!actual || !visibles.some((album) => album.id === actual.id)) {
       this.seleccionarAlbum(visibles[0]);
+    } else {
+      const actualizado = visibles.find((album) => album.id === actual.id);
+      if (
+        actualizado &&
+        (actualizado.obtenidas !== actual.obtenidas ||
+          actualizado.porcentaje !== actual.porcentaje ||
+          actualizado.total !== actual.total)
+      ) {
+        this.albumSeleccionado.set(actualizado);
+      }
     }
   }
 
@@ -206,6 +242,28 @@ export class Albumes implements OnInit {
       error: () => {
         this.cargandoDetalle.set(false);
         this.errorDetalle.set('No pudimos cargar este álbum.');
+      },
+    });
+  }
+
+  /**
+   * Refresca el detalle sin borrar el estado actual ni mostrar spinners/esqueletos,
+   * manteniendo la interfaz fluida durante transiciones dinámicas.
+   */
+  private refrescarDetalleSilencioso(id: number): void {
+    this.servicio.obtenerDetalleAlbum(id).subscribe({
+      next: (detalle) => {
+        const cartasValidas = (detalle.cartas ?? []).filter((carta) => !esCartaSinMarca(carta));
+        this.detalle.set({
+          ...detalle,
+          cartas: cartasValidas,
+        });
+        this.favoritas.set(
+          new Set(cartasValidas.filter((carta) => carta.favorita).map((carta) => carta.id)),
+        );
+      },
+      error: () => {
+        // En caso de error silencioso no se sobreescribe el detalle existente
       },
     });
   }
