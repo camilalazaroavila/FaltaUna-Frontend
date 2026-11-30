@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import type { UsuarioRespuesta } from '@modelos/usuario.model';
 import { UsuariosService } from '@servicios/usuario.service';
 
 @Component({
@@ -7,7 +8,7 @@ import { UsuariosService } from '@servicios/usuario.service';
   templateUrl: './empresa-empleados.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EmpresaEmpleados {
+export class EmpresaEmpleados implements OnInit {
   private readonly usuariosService = inject(UsuariosService);
 
   protected readonly nombreUsuario = signal('');
@@ -16,6 +17,35 @@ export class EmpresaEmpleados {
   protected readonly registrando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly exito = signal<string | null>(null);
+
+  protected readonly empleados = signal<UsuarioRespuesta[]>([]);
+  protected readonly cargandoLista = signal(true);
+  protected readonly errorLista = signal<string | null>(null);
+
+  protected readonly editandoId = signal<number | null>(null);
+  protected readonly nombreEditado = signal('');
+  protected readonly guardandoEdicion = signal(false);
+  protected readonly eliminandoId = signal<number | null>(null);
+
+  ngOnInit(): void {
+    this.cargarEmpleados();
+  }
+
+  protected cargarEmpleados(): void {
+    this.cargandoLista.set(true);
+    this.errorLista.set(null);
+
+    this.usuariosService.obtenerEmpleados().subscribe({
+      next: (lista) => {
+        this.empleados.set(lista);
+        this.cargandoLista.set(false);
+      },
+      error: () => {
+        this.cargandoLista.set(false);
+        this.errorLista.set('No se pudieron cargar los empleados.');
+      },
+    });
+  }
 
   protected registrar(event: Event): void {
     event.preventDefault();
@@ -39,11 +69,70 @@ export class EmpresaEmpleados {
         this.nombreUsuario.set('');
         this.email.set('');
         this.password.set('');
+        this.empleados.update((lista) =>
+          [...lista, empleado].sort((a, b) => a.nombreUsuario.localeCompare(b.nombreUsuario)),
+        );
       },
       error: (err) => {
         this.registrando.set(false);
         this.error.set(
           err?.error?.mensaje ?? err?.error?.title ?? 'No se pudo registrar el empleado.',
+        );
+      },
+    });
+  }
+
+  protected iniciarEdicion(empleado: UsuarioRespuesta): void {
+    this.editandoId.set(empleado.id);
+    this.nombreEditado.set(empleado.nombreUsuario);
+    this.errorLista.set(null);
+  }
+
+  protected cancelarEdicion(): void {
+    this.editandoId.set(null);
+    this.nombreEditado.set('');
+  }
+
+  protected guardarEdicion(id: number): void {
+    const nuevoNombre = this.nombreEditado().trim();
+    if (!nuevoNombre) {
+      this.errorLista.set('El nombre de usuario no puede estar vacío.');
+      return;
+    }
+
+    this.guardandoEdicion.set(true);
+    this.errorLista.set(null);
+
+    this.usuariosService.editarEmpleado(id, nuevoNombre).subscribe({
+      next: (actualizado) => {
+        this.guardandoEdicion.set(false);
+        this.editandoId.set(null);
+        this.empleados.update((lista) =>
+          lista.map((e) => (e.id === id ? actualizado : e)),
+        );
+      },
+      error: (err) => {
+        this.guardandoEdicion.set(false);
+        this.errorLista.set(
+          err?.error?.mensaje ?? err?.error?.title ?? 'No se pudo actualizar el empleado.',
+        );
+      },
+    });
+  }
+
+  protected eliminar(empleado: UsuarioRespuesta): void {
+    this.eliminandoId.set(empleado.id);
+    this.errorLista.set(null);
+
+    this.usuariosService.eliminarEmpleado(empleado.id).subscribe({
+      next: () => {
+        this.eliminandoId.set(null);
+        this.empleados.update((lista) => lista.filter((e) => e.id !== empleado.id));
+      },
+      error: (err) => {
+        this.eliminandoId.set(null);
+        this.errorLista.set(
+          err?.error?.mensaje ?? err?.error?.title ?? 'No se pudo eliminar el empleado.',
         );
       },
     });

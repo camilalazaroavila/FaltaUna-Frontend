@@ -23,4 +23,16 @@ export class UsuariosService {
     return this.api.post<UsuarioRespuesta>('empresa/empleados', datos);
   }
 
+  obtenerEmpleados(): Observable<UsuarioRespuesta[]> {
+    return this.api.get<UsuarioRespuesta[]>('empresa/empleados');
+  }
+
+  editarEmpleado(id: number, nombreUsuario: string): Observable<UsuarioRespuesta> {
+    return this.api.put<UsuarioRespuesta>(`empresa/empleados/${id}`, { nombreUsuario });
+  }
+
+  eliminarEmpleado(id: number): Observable<void> {
+    return this.api.delete<void>(`empresa/empleados/${id}`);
+  }
+
 }
