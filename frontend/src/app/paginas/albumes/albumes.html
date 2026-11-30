@@ -161,6 +161,19 @@
             [categoriaCupon]="categoriaCuponSeleccionada()"
           />
 
+          @if (resumen.porcentaje < 100) {
+            <div class="mt-3 flex justify-end">
+              <button
+                type="button"
+                (click)="completarAlbumActual()"
+                [disabled]="completandoDemo()"
+                class="cursor-pointer rounded-pildora bg-marca-primaria px-4 py-2 font-titulo text-xs uppercase tracking-wider text-marca-sobre-primaria shadow-baja transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+              >
+                {{ completandoDemo() ? 'Completando...' : 'Completar álbum (Demo)' }}
+              </button>
+            </div>
+          }
+
           @if (detalle(); as detalleAlbum) {
             @if (detalleAlbum.cartas.length > 0) {
               <div class="mt-4 flex flex-wrap items-center gap-1.5">

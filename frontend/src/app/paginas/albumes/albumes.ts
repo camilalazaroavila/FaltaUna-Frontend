@@ -73,11 +73,31 @@ export class Albumes implements OnInit {
   protected readonly detalle = signal<DetalleAlbum | null>(null);
   protected readonly cargandoDetalle = signal(false);
   protected readonly errorDetalle = signal<string | null>(null);
+  protected readonly completandoDemo = signal(false);
 
   protected readonly favoritas = signal<ReadonlySet<string>>(new Set<string>());
 
   /** Id de la carta cuyo guardado está en vuelo; evita el doble toque. */
   private readonly marcando = signal<string | null>(null);
+
+  protected completarAlbumActual(): void {
+    const actual = this.albumSeleccionado();
+    if (!actual || this.completandoDemo()) return;
+
+    this.completandoDemo.set(true);
+    this.servicio.completarAlbumDemo(actual.id).subscribe({
+      next: () => {
+        this.completandoDemo.set(false);
+        toast.success(`¡Álbum "${actual.nombreColeccion}" completado! Ya podés canjear tu cupón.`);
+        this.cargarAlbumes();
+        this.cargarDetalle(actual.id);
+      },
+      error: () => {
+        this.completandoDemo.set(false);
+        toast.error('No se pudo completar el álbum.');
+      },
+    });
+  }
 
   /** Logos de álbum que fallaron al cargar, para mostrar la inicial. */
   protected readonly logosFallidos = signal<ReadonlySet<number>>(new Set<number>());

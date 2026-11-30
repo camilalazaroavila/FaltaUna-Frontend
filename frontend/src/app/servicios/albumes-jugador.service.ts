@@ -135,4 +135,9 @@ export class AlbumesJugadorService {
   desmarcarFavorita(cartaId: string): Observable<void> {
     return this.api.delete<void>(`CartaFavorita/${cartaId}`);
   }
+
+  /** Completa todas las cartas de un álbum específico (modo demo) y otorga su cupón. */
+  completarAlbumDemo(coleccionId: number): Observable<{ mensaje: string }> {
+    return this.api.post<{ mensaje: string }>(`Albumes/${coleccionId}/demo/completar`, {});
+  }
 }
