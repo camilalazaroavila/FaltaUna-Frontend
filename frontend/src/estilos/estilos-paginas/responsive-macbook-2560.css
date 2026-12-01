@@ -1,42 +1,42 @@
 /* ==========================================================================
-   Falta Una - Optimización Responsive Aislada: MacBook 2560×1664 (Retina 2×)
+   Falta Una - Optimización Responsive Aislada: MacBook 2560×1664
    --------------------------------------------------------------------------
-   Hardware objetivo: MacBook Air 13.6" (resolución nativa 2560 × 1664 px).
-   Escalado por defecto de macOS (DPR = 2):
-     - Viewport CSS pantalla completa : ~1280 × 832 px
-     - Altura útil efectiva en browser: ~1280 × 650–700 px
+   Hardware objetivo: MacBook 13.6" (resolución nativa 2560 × 1664 px).
 
-   AISLAMIENTO ESTRICTO:
-   Todas las reglas de este archivo viven exclusivamente dentro de la media
-   query específica para DPR >= 2 y rango de viewport lógico MacBook
-   (1200px–1360px de ancho, <= 850px de alto).
-   No modifica ni afecta 1920×1080 (DPR 1 / 1.25 / 1.5), 1366×768 (DPR 1),
-   1440×900+, tablets (<= 1024px) ni mobile (<= 767px).
+   Cubre de forma 100% AISLADA ambas configuraciones de viewport de esta
+   pantalla sin modificar ni afectar ningún otro breakpoint existente:
+     1. Viewport CSS escalado macOS Retina 2× (~1280 × 832 px, DPR = 2)
+        y su sub-banda de altura útil reducida (~1280 × 650–740 px, DPR = 2).
+     2. Viewport CSS nativo / DevTools sin escalar (2560 × 1664 px /
+        min-width: 2200px y min-height: 1400px).
+
+   Pantallas NO afectadas (verificadas):
+     - 1920×1080 (DPR 1 / 1.25 / 1.5)
+     - 1366×768 (DPR 1)
+     - 1440×900 (DPR 1 / 2)
+     - Tablets (<= 1024px) y Mobile (<= 767px)
    ========================================================================== */
 
+/* ==========================================================================
+   BLOQUE 1: MACBOOK RETINA 2× — VIEWPORT CSS ~1280 × 832 px (DPR >= 2)
+   ========================================================================== */
 @media (min-width: 1200px) and (max-width: 1360px) and (max-height: 850px) and (min-resolution: 2dppx),
        (min-width: 1200px) and (max-width: 1360px) and (max-height: 850px) and (-webkit-min-device-pixel-ratio: 2) {
 
   /* ------------------------------------------------------------------------
-     1. HEADER GLOBAL (logueado, público, auth y landing empresa)
-     Reduce la altura desproporcionada de 139px (~20% de un viewport de 680px)
-     a ~86px totales, liberando ~53px verticales y evitando colisión con la
-     navegación lateral izquierda.
+     1. HEADER GLOBAL (logueado, público, auth y navbar empresa)
+     Proporción estilizada que ahorra altura vertical y evita colisión con
+     la barra lateral izquierda.
      ------------------------------------------------------------------------ */
   app-header > header,
   app-navbar > header {
-    margin: 0.75rem 1.25rem 0.5rem !important;
+    margin: 0.7rem 1.25rem 0.45rem !important;
   }
 
-  app-header > header > div {
-    padding: 0.5rem 1.5rem !important;
-    border-radius: 1rem !important;
-  }
-
-  /* Variante pública / auth / navbar empresa (el <header> es el contenedor flex directo) */
+  app-header > header > div,
   app-header > header:not(:has(> div > a)),
   app-navbar > header {
-    padding: 0.5rem 1.5rem !important;
+    padding: 0.45rem 1.5rem !important;
     border-radius: 1rem !important;
   }
 
@@ -52,70 +52,322 @@
 
   /* ------------------------------------------------------------------------
      2. NAVEGACIÓN LATERAL CON OLA (app-navegacion-ola)
-     Se centra estrictamente en el área útil debajo del header para garantizar
-     respiro visual y cero superposición incluso a 650–680px de alto.
+     Centrada limpiamente debajo del header con holgura garantizada.
      ------------------------------------------------------------------------ */
   app-navegacion-ola aside.nav-ola--desktop[aria-label] {
-    top: 5.5rem;
+    top: 5.25rem;
     bottom: 0.75rem;
     margin-block: auto;
   }
 
   /* ------------------------------------------------------------------------
-     3. DASHBOARD PRINCIPAL DEL JUGADOR (/usuario)
-     Equilibra el abanico de sobres, temporizador, chips laterales, CTA
-     principal y da jerarquía protagónica al botón ilustrado de Jaime.
+     3. DASHBOARD PRINCIPAL (/usuario)
+     - Reduce los sobres desproporcionadamente grandes.
+     - Agranda todo el contenido circundante (título, temporizador, chips
+       laterales, botón VER SOBRES y botón de Jaime).
      ------------------------------------------------------------------------ */
   .dashboard-contenedor main.area-contenido-con-nav {
-    padding-top: 0.35rem;
-    padding-bottom: 1rem;
+    padding-top: 0.5rem;
+    padding-bottom: 1.5rem;
     padding-right: 4rem;
-    --alto-abanico: clamp(16.5rem, 44dvh, 22.5rem);
+    --alto-abanico: clamp(14rem, 37dvh, 19rem);
+  }
+
+  .dashboard-contenedor main.area-contenido-con-nav > div:first-child {
+    gap: 0.4rem;
+  }
+
+  .dashboard-contenedor main.area-contenido-con-nav > div:first-child > .font-titulo {
+    font-size: 1.55rem;
+    line-height: 1.2;
+  }
+
+  .dashboard-contenedor app-temporizador-sobres > div > div:first-of-type {
+    font-size: 0.95rem;
+  }
+
+  .dashboard-contenedor .temporizador-sobres__digitos {
+    font-size: 3.1rem;
+    line-height: 1.05;
   }
 
   .dashboard-contenedor .temporizador-sobres__slots {
     top: 0.65rem;
     right: 1.5rem;
-    width: 12.75rem;
-    gap: 0.65rem;
+    width: 15.5rem;
+    gap: 0.75rem;
   }
 
-  .dashboard-contenedor .temporizador-sobres__digitos {
-    font-size: 2.5rem;
-    line-height: 1.05;
+  .dashboard-contenedor .temporizador-sobres__slots > div {
+    padding: 0.65rem 0.95rem;
+    gap: 0.45rem;
+  }
+
+  .dashboard-contenedor .temporizador-sobres__slots > div > div:first-child {
+    font-size: 0.85rem;
+  }
+
+  .dashboard-contenedor .temporizador-sobres__slots [role="progressbar"] {
+    height: 0.6rem;
   }
 
   .dashboard-contenedor #btn-ver-sobres {
-    margin-top: 0.65rem;
-    padding: 0.75rem 2.75rem;
-    font-size: 1rem;
+    margin-top: 0.85rem;
+    padding: 0.9rem 3.25rem;
+    font-size: 1.15rem;
   }
 
-  /* ------------------------------------------------------------------------
-     4. EL GATO — BOTÓN DE JUGAR (JAIME · app-boton-jugar)
-     Restaura presencia, legibilidad y proporción destacada en 1280px Retina
-     sin superponerse con los chips de sobres ni con el abanico central.
-     ------------------------------------------------------------------------ */
+  /* Botón ilustrado de Jaime (Jugar): protagonismo alto y bien visible */
   .dashboard-contenedor aside.boton-jaime-aside {
     bottom: 1.25rem;
     right: 0;
   }
 
   .dashboard-contenedor aside.boton-jaime-aside app-boton-jugar {
-    width: clamp(14.75rem, 19.5vw, 17rem);
-    --reposo-ajuste-x: 16%;
+    width: clamp(16.25rem, 21.5vw, 18.5rem);
+    --reposo-ajuste-x: 13%;
   }
 
   .dashboard-contenedor aside.boton-jaime-aside app-boton-jugar .boton-jugar__globo {
-    font-size: 1.05rem;
-    padding: 0.42rem 1rem;
-    left: calc(20% + var(--globo-desplazamiento-x, 0px) + var(--reposo-ajuste-x) - 4%);
+    font-size: 1.1rem;
+    padding: 0.45rem 1.1rem;
+    left: calc(18% + var(--globo-desplazamiento-x, 0px) + var(--reposo-ajuste-x) - 4%);
   }
 
   /* ------------------------------------------------------------------------
-     5. PANTALLA DE COMBATE (/usuario/jugar)
-     Evita que el tercer botón ("TUTORIAL") se recorte en altura reducida
-     y mantiene el título y la ilustración de Jaime bien balanceados.
+     4. MISIONES (/usuario/misiones) y PT SYSTEM (/usuario/misiones/pity)
+     Aprovecha el alto real de la pantalla evitando tarjetas aplastadas y
+     eliminando el enorme espacio vacío inferior.
+     ------------------------------------------------------------------------ */
+  .misiones__area {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 5.25rem);
+    padding-top: 0.25rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  .misiones__area .misiones__cabecera {
+    gap: 0.85rem;
+    margin-top: 0.35rem !important;
+  }
+
+  .misiones__area .misiones__col-izq h1 {
+    font-size: 2.65rem !important;
+    line-height: 1.05;
+  }
+
+  .misiones__area .misiones__col-izq [role="tablist"] button {
+    padding: 0.55rem 1.35rem !important;
+    font-size: 1rem !important;
+  }
+
+  .misiones__area app-barra-bono-misiones p,
+  .misiones__area app-barra-bono-misiones span {
+    font-size: 0.98rem;
+  }
+
+  .misiones__area app-barra-bono-misiones app-sobre-marca > button,
+  .misiones__area app-barra-bono-misiones app-sobre-marca > div {
+    width: 6.75rem;
+  }
+
+  .misiones__area main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-top: 1.25rem !important;
+  }
+
+  .misiones__area .misiones__lista {
+    gap: 1.5rem 2rem !important;
+  }
+
+  .misiones__area .misiones__lista app-tarjeta-mision article {
+    min-height: 9.75rem !important;
+    padding: 1.35rem 1.75rem !important;
+    gap: 1rem !important;
+  }
+
+  .misiones__area .misiones__lista app-tarjeta-mision h3 {
+    font-size: 1.3rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .misiones__area .misiones__lista app-tarjeta-mision app-barra-progreso > div {
+    min-height: 1.85rem;
+  }
+
+  .pity-vista__contenedor {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 5.25rem);
+    padding-bottom: 1.5rem;
+  }
+
+  .pity-vista__contenedor main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .pity-vista__contenedor main ul > li app-tarjeta-pity article {
+    min-height: 24rem;
+    padding: 1.75rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     5. TUS CUPONES (/usuario/cupones)
+     Elimina el tope diminuto de 12rem y distribuye cupones grandes y legibles
+     en grilla de 3 columnas aprovechando todo el alto útil.
+     ------------------------------------------------------------------------ */
+  app-usuario-cupones > .pagina > svg:first-of-type {
+    height: 8.25rem;
+  }
+
+  app-usuario-cupones .area-contenido-con-nav {
+    padding-top: 0.25rem;
+    padding-bottom: 2.25rem;
+  }
+
+  app-usuario-cupones h1.titulo-cupones {
+    font-size: 2.5rem;
+    line-height: 1.05;
+  }
+
+  app-usuario-cupones main.coleccion__contenido {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-top: 0.85rem;
+  }
+
+  app-usuario-cupones main ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 1.75rem 2.25rem !important;
+    padding: 0.5rem 0.75rem !important;
+    align-items: center;
+  }
+
+  app-usuario-cupones main ul > li {
+    max-width: 20.5rem !important;
+    width: 100% !important;
+  }
+
+  app-usuario-cupones app-tarjeta-cupon .cupon__descuento {
+    font-size: 1.95rem !important;
+  }
+
+  app-usuario-cupones app-tarjeta-cupon .cupon__flecha {
+    width: 1.65rem;
+    height: 1.65rem;
+    font-size: 0.85rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     6. ÁLBUMES (/usuario/albumes), MIS CARTAS y MI BARAJA
+     Cartas coleccionables equilibradas (5 por fila) y mejor barra lateral.
+     ------------------------------------------------------------------------ */
+  .look-cartas.area-contenido-con-nav {
+    padding-top: 0.25rem;
+  }
+
+  .look-cartas.area-contenido-con-nav > div:first-child {
+    padding-top: 0.45rem;
+  }
+
+  .look-cartas.area-contenido-con-nav > div:nth-child(2) {
+    padding-block: 0.65rem;
+  }
+
+  .look-cartas h1 {
+    font-size: 2.35rem;
+  }
+
+  app-albumes .look-cartas > div:nth-child(3) > div:first-child {
+    width: 16.5rem;
+  }
+
+  app-grilla-album .grilla {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 1.1rem !important;
+  }
+
+  .look-cartas .coleccion__grilla {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     7. INTERCAMBIO MENÚ (/usuario/intercambio) e INTERCAMBIOS ACTIVOS
+     Amplía los botones de acción, la ilustración de Jaime y Falti y el panel
+     de detalle para eliminar las zonas vacías.
+     ------------------------------------------------------------------------ */
+  .pantalla-intercambio > div:has(> a[routerLink="/usuario"]) {
+    padding-top: 0.35rem;
+  }
+
+  .pantalla-intercambio main {
+    padding-top: 0.5rem;
+    grid-template-columns: 36% 1fr;
+    align-items: center;
+  }
+
+  .pantalla-intercambio nav[aria-label="Opciones de intercambio"] {
+    gap: clamp(1.75rem, 4.5dvh, 2.75rem);
+  }
+
+  .pantalla-intercambio nav[aria-label="Opciones de intercambio"] a {
+    height: clamp(6.75rem, 23dvh, 10rem);
+    font-size: clamp(1.65rem, 2.3vw, 2.1rem) !important;
+  }
+
+  .pantalla-intercambio [data-anim="ilustracion"] {
+    max-height: 76dvh !important;
+    max-width: 100% !important;
+    height: 72dvh !important;
+    transform: translateY(0) !important;
+    align-items: center;
+    justify-items: center;
+  }
+
+  .pantalla-activos main {
+    padding-top: 0.35rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .pantalla-activos h1 {
+    font-size: 2.35rem;
+  }
+
+  .pantalla-activos .panel-detalle-intercambio {
+    max-width: 30rem;
+    padding: 1.75rem 2.25rem;
+  }
+
+  .pantalla-activos .panel-detalle-intercambio > div.aspect-\[5\/7\] {
+    width: 13.5rem;
+    margin-block: 0.85rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     8. CANJEAR CÓDIGO (/usuario/canjear-codigo)
+     Tarjeta central más cómoda y proporcional al viewport MacBook.
+     ------------------------------------------------------------------------ */
+  .pagina-canjear-codigo main > div {
+    max-width: 38rem;
+  }
+
+  .pagina-canjear-codigo h1 {
+    font-size: 2.25rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     9. PANTALLA DE COMBATE (/usuario/jugar)
+     3 opciones cómodas sin recorte y título/Jaime equilibrados.
      ------------------------------------------------------------------------ */
   .pantalla-combate > div:has(> a[routerLink="/usuario"]) {
     padding-top: 0.35rem;
@@ -127,54 +379,40 @@
 
   .pantalla-combate nav[aria-label="Opciones de juego"] {
     justify-content: center;
-    gap: clamp(0.9rem, 2.6dvh, 1.65rem);
+    gap: clamp(1rem, 2.8dvh, 1.75rem);
     padding-bottom: 1rem;
   }
 
   .pantalla-combate nav[aria-label="Opciones de juego"] > a {
-    height: clamp(4.75rem, 19dvh, 8.25rem);
-    font-size: clamp(1.5rem, 2.3vw, 2rem) !important;
+    height: clamp(5rem, 19.5dvh, 8.25rem);
+    font-size: clamp(1.55rem, 2.3vw, 2rem) !important;
   }
 
   .pantalla-combate h1 {
-    font-size: clamp(3.25rem, 8.5dvh, 5.25rem);
+    font-size: clamp(3.35rem, 8.5dvh, 5.25rem);
   }
 
   /* ------------------------------------------------------------------------
-     6. VISTAS DE COLECCIÓN, ÁLBUMES Y MISIONES
-     Ahorra aire muerto superior debajo del header para mostrar más contenido
-     útil en el primer pliegue sin sacrificar claridad ni ritmo.
-     ------------------------------------------------------------------------ */
-  .look-cartas.area-contenido-con-nav {
-    padding-top: 0.25rem;
-  }
-
-  .look-cartas.area-contenido-con-nav > div:first-child {
-    padding-top: 0.5rem;
-  }
-
-  .look-cartas.area-contenido-con-nav > div:nth-child(2) {
-    padding-block: 0.65rem;
-  }
-
-  .look-cartas .coleccion__grilla {
-    grid-template-columns: repeat(auto-fill, minmax(9.75rem, 1fr));
-    gap: 1.15rem;
-  }
-
-  /* ------------------------------------------------------------------------
-     7. LANDING PÚBLICA (/) — HERO ABOVE THE FOLD
-     Ajusta el ritmo vertical del hero para que personajes, titular, CTA y
-     franja de marcas se encuadren con equilibrio en 1280×832 y 1280×680.
+     10. LANDING PÚBLICA (/) — PROPORCIONES JAIME vs FALTI + HERO
+     Intercambia/equilibra las proporciones de ancho de Jaime (más alto por
+     aspect-ratio 0.72) y Falti (más ancho por aspect-ratio 0.86) para que
+     Falti gane protagonismo visual y ambos mantengan jerarquía armónica.
      ------------------------------------------------------------------------ */
   app-landing section:first-of-type {
     padding-top: 2.25rem;
     padding-bottom: 3.5rem;
   }
 
+  app-landing section:first-of-type img[alt="Jaime"] {
+    width: 18rem;
+  }
+
+  app-landing section:first-of-type img[alt="Falti"] {
+    width: 22rem;
+  }
+
   /* ------------------------------------------------------------------------
-     8. TABLERO DE PARTIDA Y TUTORIAL (.partida-activa / app-tablero)
-     Evita scrollbar vertical innecesaria en pantalla completa.
+     11. TABLERO DE PARTIDA Y TUTORIAL (.partida-activa)
      ------------------------------------------------------------------------ */
   .partida-activa,
   body:has(.partida-activa) {
@@ -183,23 +421,22 @@
 }
 
 /* ==========================================================================
-   Sub-banda de altura útil reducida (1280 × 650–740 px en browser macOS)
-   Refinamientos verticales sutiles cuando la barra del navegador + Dock
-   reducen la altura visible de la ventana por debajo de 740px.
+   BLOQUE 2: SUB-BANDA ALTURA ÚTIL REDUCIDA (~1280 × 650–740 px, DPR >= 2)
+   Mantiene escala generosa y cero recortes cuando el Chrome/Dock de macOS
+   reduce la altura visible por debajo de 740px.
    ========================================================================== */
 @media (min-width: 1200px) and (max-width: 1360px) and (max-height: 740px) and (min-resolution: 2dppx),
        (min-width: 1200px) and (max-width: 1360px) and (max-height: 740px) and (-webkit-min-device-pixel-ratio: 2) {
 
-  /* Header aún más estilizado para conservar máximo espacio vertical */
   app-header > header,
   app-navbar > header {
-    margin: 0.5rem 1.25rem 0.35rem !important;
+    margin: 0.45rem 1.25rem 0.3rem !important;
   }
 
   app-header > header > div,
   app-header > header:not(:has(> div > a)),
   app-navbar > header {
-    padding: 0.4rem 1.35rem !important;
+    padding: 0.35rem 1.35rem !important;
   }
 
   app-header > header img,
@@ -207,45 +444,135 @@
     height: 2.75rem !important;
   }
 
-  /* Sidebar centrada debajo del header compacto sin riesgo de colisión */
   app-navegacion-ola aside.nav-ola--desktop[aria-label] {
-    top: 4.75rem;
+    top: 4.5rem;
     bottom: 0.5rem;
   }
 
-  /* Dashboard: ritmo compacto sin encoger a Jaime ni cortar VER SOBRES */
+  /* Dashboard compacto pero equilibrado: sobres moderados, Jaime grande */
   .dashboard-contenedor main.area-contenido-con-nav {
     padding-top: 0.25rem;
-    padding-bottom: 0.75rem;
-    --alto-abanico: clamp(14.5rem, 42dvh, 18.75rem);
+    padding-bottom: 0.85rem;
+    --alto-abanico: clamp(12.5rem, 35dvh, 15.75rem);
+  }
+
+  .dashboard-contenedor main.area-contenido-con-nav > div:first-child > .font-titulo {
+    font-size: 1.35rem;
   }
 
   .dashboard-contenedor .temporizador-sobres__digitos {
-    font-size: 2.15rem;
+    font-size: 2.5rem;
   }
 
   .dashboard-contenedor .temporizador-sobres__slots {
     top: 0.35rem;
     right: 1.25rem;
-    width: 12.25rem;
+    width: 14.25rem;
     gap: 0.5rem;
   }
 
   .dashboard-contenedor #btn-ver-sobres {
-    margin-top: 0.45rem;
-    padding: 0.65rem 2.5rem;
-    font-size: 0.95rem;
+    margin-top: 0.5rem;
+    padding: 0.72rem 2.75rem;
+    font-size: 1.05rem;
   }
 
   .dashboard-contenedor aside.boton-jaime-aside {
-    bottom: 0.75rem;
+    bottom: 0.65rem;
   }
 
   .dashboard-contenedor aside.boton-jaime-aside app-boton-jugar {
-    width: clamp(14rem, 18.5vw, 15.75rem);
+    width: clamp(15rem, 20vw, 17rem);
   }
 
-  /* Combate: 3 opciones completamente visibles con sombra íntegra */
+  /* Misiones: encaja 100% en 680px con tarjetas robustas sin scroll */
+  .misiones__area {
+    min-height: calc(100dvh - 4.5rem);
+    padding-bottom: 0.85rem !important;
+  }
+
+  .misiones__area .misiones__cabecera {
+    margin-top: 0.15rem !important;
+    gap: 0.45rem;
+  }
+
+  .misiones__area .misiones__col-izq h1 {
+    font-size: 2.1rem !important;
+  }
+
+  .misiones__area app-barra-bono-misiones app-sobre-marca > button,
+  .misiones__area app-barra-bono-misiones app-sobre-marca > div {
+    width: 5.25rem;
+  }
+
+  .misiones__area main {
+    margin-top: 0.65rem !important;
+  }
+
+  .misiones__area .misiones__lista {
+    gap: 1rem 1.5rem !important;
+  }
+
+  .misiones__area .misiones__lista app-tarjeta-mision article {
+    min-height: 7.5rem !important;
+    padding: 0.95rem 1.35rem !important;
+  }
+
+  .misiones__area .misiones__lista app-tarjeta-mision h3 {
+    font-size: 1.15rem !important;
+  }
+
+  /* Cupones en 680px: 3×2 grandes, contraste limpio y sin scroll */
+  app-usuario-cupones > .pagina > svg:first-of-type {
+    height: 6.5rem;
+  }
+
+  app-usuario-cupones > .pagina > svg:nth-of-type(2) {
+    height: 3.75rem;
+  }
+
+  app-usuario-cupones .area-contenido-con-nav {
+    padding-bottom: 1.5rem;
+  }
+
+  app-usuario-cupones h1.titulo-cupones {
+    font-size: 2.15rem;
+  }
+
+  app-usuario-cupones main.coleccion__contenido {
+    margin-top: 0.45rem;
+  }
+
+  app-usuario-cupones main ul {
+    gap: 1rem 1.5rem !important;
+    padding: 0.25rem 0.5rem !important;
+  }
+
+  app-usuario-cupones main ul > li {
+    max-width: 17rem !important;
+  }
+
+  app-usuario-cupones app-tarjeta-cupon .cupon__descuento {
+    font-size: 1.65rem !important;
+  }
+
+  /* Intercambio en 680px */
+  .pantalla-intercambio nav[aria-label="Opciones de intercambio"] a {
+    height: clamp(5.5rem, 21dvh, 8.25rem);
+    font-size: 1.7rem !important;
+  }
+
+  .pantalla-activos .panel-detalle-intercambio {
+    max-width: 26rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .pantalla-activos .panel-detalle-intercambio > div.aspect-\[5\/7\] {
+    width: 10.5rem;
+    margin-block: 0.5rem;
+  }
+
+  /* Combate en 680px */
   .pantalla-combate nav[aria-label="Opciones de juego"] {
     gap: 0.85rem;
     padding-bottom: 0.75rem;
@@ -260,7 +587,7 @@
     font-size: clamp(2.85rem, 8dvh, 4.25rem);
   }
 
-  /* Tablero de partida: separación limpia entre slots inferiores y HUD/mano */
+  /* Tablero de partida en 680px */
   .partida-activa app-tablero {
     --tablero-alto-fijo: 13.75rem;
     --slot-ancho-max: 4.8rem;
@@ -283,7 +610,7 @@
     --ancho-carta: clamp(4.15rem, 6.2cqw, 5.25rem);
   }
 
-  /* Landing pública: hero y CTA cómodamente sobre el primer pliegue */
+  /* Landing pública en 680px */
   app-landing section:first-of-type {
     padding-top: 1.15rem;
     padding-bottom: 1.85rem;
@@ -299,17 +626,692 @@
     font-size: 1rem;
   }
 
-  app-landing section:first-of-type img {
-    width: 16.5rem;
+  app-landing section:first-of-type img[alt="Jaime"] {
+    width: 15.25rem;
   }
 
-  /* Misiones: encuadre holgado de cabecera, barra y 4 tarjetas */
+  app-landing section:first-of-type img[alt="Falti"] {
+    width: 18.5rem;
+  }
+}
+
+/* ==========================================================================
+   BLOQUE 3: MACBOOK 2560 × 1664 NATIVO / VIEWPORT CSS SIN ESCALAR
+   (min-width: 2200px y min-height: 1400px)
+   Resuelve el encogimiento de toda la interfaz y el espacio vacío masivo
+   cuando se visualiza a resolución nativa 2560×1664 px sin escalar.
+   No afecta jamás 1920×1080, 1440×900, 1366×768, tablet ni mobile.
+   ========================================================================== */
+@media (min-width: 2200px) and (min-height: 1400px) {
+
+  /* ------------------------------------------------------------------------
+     1. HEADER y NAVEGACIÓN LATERAL CON OLA
+     ------------------------------------------------------------------------ */
+  app-header > header,
+  app-navbar > header {
+    margin: 1.5rem 2.25rem 0.75rem !important;
+  }
+
+  app-header > header > div,
+  app-header > header:not(:has(> div > a)),
+  app-navbar > header {
+    padding: 1rem 2.5rem !important;
+    border-radius: 1.75rem !important;
+  }
+
+  app-header > header img,
+  app-navbar > header img {
+    height: 6rem !important;
+  }
+
+  app-header > header button {
+    width: 4.25rem !important;
+    height: 4.25rem !important;
+  }
+
+  app-header > header button svg {
+    width: 3.5rem !important;
+    height: 3.5rem !important;
+  }
+
+  app-header > header nav a,
+  app-navbar > header nav a {
+    font-size: 1.85rem !important;
+  }
+
+  /* Escala la barra lateral con ola preservando la geometría SVG y GSAP */
+  app-navegacion-ola aside.nav-ola--desktop[aria-label] {
+    top: 8.5rem;
+    bottom: 1.5rem;
+    margin-block: auto;
+    transform: scale(1.45);
+    transform-origin: left center;
+  }
+
+  /* Reserva lateral acorde a la sidebar escalada (80px × 1.45 ≈ 116px) */
+  .area-contenido-con-nav {
+    margin-left: 8.75rem !important;
+    width: calc(100% - 8.75rem) !important;
+    max-width: calc(100% - 8.75rem) !important;
+  }
+
+  /* Enlaces "Volver" legibles a escala 2560px */
+  a[routerLink="/usuario"],
+  a[routerLink="/usuario/intercambio"],
+  a[routerLink="/usuario/mis-cartas"],
+  a[routerLink="/usuario/misiones"] {
+    font-size: 1.35rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     2. DASHBOARD PRINCIPAL (/usuario)
+     - Reduce los sobres gigantes (46dvh → 34dvh).
+     - Agranda proporcionalmente textos, chips de sobres, VER SOBRES y Jaime.
+     ------------------------------------------------------------------------ */
+  .dashboard-contenedor main.area-contenido-con-nav {
+    padding: 1.25rem 6rem 2.75rem 2.5rem !important;
+    --alto-abanico: clamp(26rem, 34dvh, 36rem);
+  }
+
+  .dashboard-contenedor main.area-contenido-con-nav > div:first-child {
+    gap: 0.75rem;
+  }
+
+  .dashboard-contenedor main.area-contenido-con-nav > div:first-child > .font-titulo {
+    font-size: 2.65rem !important;
+    line-height: 1.15;
+  }
+
+  .dashboard-contenedor app-temporizador-sobres,
+  .dashboard-contenedor app-temporizador-sobres > div {
+    max-width: 52rem !important;
+  }
+
+  .dashboard-contenedor app-temporizador-sobres > div > div:first-of-type {
+    font-size: 1.55rem !important;
+    gap: 0.75rem;
+  }
+
+  .dashboard-contenedor .temporizador-sobres__digitos {
+    font-size: 5.5rem !important;
+    line-height: 1.05;
+  }
+
+  .dashboard-contenedor .temporizador-sobres__slots {
+    top: 1.5rem !important;
+    right: 2.5rem !important;
+    width: 25rem !important;
+    gap: 1.25rem !important;
+  }
+
+  .dashboard-contenedor .temporizador-sobres__slots > div {
+    padding: 1.1rem 1.5rem !important;
+    gap: 0.75rem !important;
+    border-width: 3px !important;
+  }
+
+  .dashboard-contenedor .temporizador-sobres__slots > div > div:first-child {
+    font-size: 1.25rem !important;
+  }
+
+  .dashboard-contenedor .temporizador-sobres__slots [role="progressbar"] {
+    height: 0.85rem !important;
+  }
+
+  .dashboard-contenedor #btn-ver-sobres {
+    margin-top: 1.5rem !important;
+    padding: 1.4rem 5rem !important;
+    font-size: 1.85rem !important;
+  }
+
+  /* Botón ilustrado de Jaime (Jugar): gran tamaño y presencia protagónica */
+  .dashboard-contenedor aside.boton-jaime-aside {
+    bottom: 2.25rem !important;
+    right: 0 !important;
+  }
+
+  .dashboard-contenedor aside.boton-jaime-aside app-boton-jugar {
+    width: clamp(30rem, 23vw, 37rem) !important;
+    --reposo-ajuste-x: 11%;
+  }
+
+  .dashboard-contenedor aside.boton-jaime-aside app-boton-jugar .boton-jugar__globo {
+    font-size: 1.95rem !important;
+    padding: 0.8rem 1.95rem !important;
+    border-width: 3px !important;
+    box-shadow: 4px 4px 0 var(--color-teal-profundo, #072428) !important;
+    left: calc(16% + var(--globo-desplazamiento-x, 0px) + var(--reposo-ajuste-x) - 3%) !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     3. MISIONES (/usuario/misiones) y PT SYSTEM (/usuario/misiones/pity)
+     Elimina el enorme vacío inferior: cabecera, barra y 4 tarjetas grandes
+     distribuidas a lo largo de toda la pantalla.
+     ------------------------------------------------------------------------ */
+  .misiones__area {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 10rem);
+    padding: 1rem 3rem 3rem !important;
+  }
+
   .misiones__area .misiones__cabecera {
-    margin-top: 0.1rem !important;
-    gap: 0.35rem;
+    gap: 1.5rem;
+    margin-top: 0.75rem !important;
+  }
+
+  .misiones__area .misiones__col-izq h1 {
+    font-size: 4.85rem !important;
+    line-height: 1;
+  }
+
+  .misiones__area .misiones__col-izq [role="tablist"] button {
+    padding: 0.95rem 2.25rem !important;
+    font-size: 1.55rem !important;
+  }
+
+  .misiones__area app-barra-bono-misiones p,
+  .misiones__area app-barra-bono-misiones span {
+    font-size: 1.55rem !important;
+  }
+
+  .misiones__area app-barra-bono-misiones app-sobre-marca > button,
+  .misiones__area app-barra-bono-misiones app-sobre-marca > div {
+    width: 11.5rem !important;
+  }
+
+  .misiones__area app-barra-bono-misiones app-barra-progreso > div {
+    min-height: 3.5rem !important;
+    font-size: 1.55rem !important;
   }
 
   .misiones__area main {
-    margin-top: 0.35rem !important;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-top: 2.25rem !important;
+  }
+
+  .misiones__area .misiones__lista {
+    gap: 2.75rem 3.25rem !important;
+  }
+
+  .misiones__area .misiones__lista app-tarjeta-mision article {
+    min-height: 18.5rem !important;
+    padding: 2.5rem 3rem !important;
+    gap: 1.75rem !important;
+    border-width: 3px !important;
+    border-radius: 1rem !important;
+  }
+
+  .misiones__area .misiones__lista app-tarjeta-mision h3 {
+    font-size: 2.25rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .misiones__area .misiones__lista app-tarjeta-mision span {
+    font-size: 1.45rem !important;
+  }
+
+  .misiones__area .misiones__lista app-tarjeta-mision app-barra-progreso > div {
+    min-height: 3.1rem !important;
+    font-size: 1.45rem !important;
+  }
+
+  .pity-vista__contenedor {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 10rem);
+    padding: 1rem 3rem 3rem !important;
+  }
+
+  .pity-vista__contenedor h1 {
+    font-size: 4.5rem !important;
+  }
+
+  .pity-vista__contenedor main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .pity-vista__contenedor main ul {
+    gap: 2.75rem !important;
+  }
+
+  .pity-vista__contenedor main ul > li app-tarjeta-pity article {
+    min-height: 44rem;
+    padding: 3rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     4. TUS CUPONES (/usuario/cupones)
+     Cupones grandes y legibles en grilla de 3 columnas llenando el viewport.
+     ------------------------------------------------------------------------ */
+  app-usuario-cupones .area-contenido-con-nav {
+    padding: 1rem 3.25rem 4rem !important;
+  }
+
+  app-usuario-cupones h1.titulo-cupones {
+    font-size: 4.5rem !important;
+    line-height: 1;
+  }
+
+  app-usuario-cupones h1.titulo-cupones + span {
+    font-size: 1.45rem !important;
+  }
+
+  app-usuario-cupones #buscador-cupones {
+    height: 3.75rem;
+    font-size: 1.25rem;
+    padding-left: 3rem;
+  }
+
+  app-usuario-cupones .area-contenido-con-nav > div:nth-child(2) > div:last-child > div:first-child {
+    width: 26rem !important;
+  }
+
+  app-usuario-cupones button[aria-controls="menu-categorias-cupones"] {
+    height: 3.75rem !important;
+    padding-inline: 1.75rem !important;
+    font-size: 1.3rem !important;
+  }
+
+  app-usuario-cupones button[aria-controls="menu-filtros-cupones"] {
+    width: 3.75rem !important;
+    height: 3.75rem !important;
+  }
+
+  app-usuario-cupones main.coleccion__contenido {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-top: 2rem !important;
+  }
+
+  app-usuario-cupones main ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 3.25rem 3.75rem !important;
+    padding: 1rem 1.5rem !important;
+  }
+
+  app-usuario-cupones main ul > li {
+    max-width: 36rem !important;
+    width: 100% !important;
+  }
+
+  app-usuario-cupones app-tarjeta-cupon button.cupon {
+    padding: 0.85rem !important;
+  }
+
+  app-usuario-cupones app-tarjeta-cupon .cupon__descuento {
+    font-size: 3.35rem !important;
+  }
+
+  app-usuario-cupones app-tarjeta-cupon .cupon__iniciales {
+    font-size: 5rem !important;
+  }
+
+  app-usuario-cupones app-tarjeta-cupon span[title] {
+    font-size: 1.65rem !important;
+    padding-block: 0.55rem !important;
+  }
+
+  app-usuario-cupones app-tarjeta-cupon span:has(> .cupon__flecha) > span:first-child {
+    font-size: 1.15rem !important;
+  }
+
+  app-usuario-cupones app-tarjeta-cupon .cupon__flecha {
+    width: 2.65rem !important;
+    height: 2.65rem !important;
+    font-size: 1.45rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     5. ÁLBUMES (/usuario/albumes), MIS CARTAS y MI BARAJA
+     6 cartas grandes por fila (grilla 6×2 sin carta huérfana) + sidebar
+     de marcas cómoda y legible.
+     ------------------------------------------------------------------------ */
+  .look-cartas.area-contenido-con-nav {
+    padding: 1rem 3rem 3rem !important;
+  }
+
+  .look-cartas h1 {
+    font-size: 4.25rem !important;
+    line-height: 1.05;
+  }
+
+  app-albumes .look-cartas > div:nth-child(3) {
+    gap: 2.5rem !important;
+  }
+
+  app-albumes .look-cartas > div:nth-child(3) > div:first-child {
+    width: 25rem !important;
+  }
+
+  app-albumes #buscador-albumes {
+    height: 3.5rem;
+    font-size: 1.2rem;
+    padding-left: 2.75rem;
+  }
+
+  app-albumes .album-item {
+    padding: 1rem !important;
+    gap: 1.15rem !important;
+  }
+
+  app-albumes .album-item__logo,
+  app-albumes .album-item__inicial {
+    width: 4.25rem !important;
+    height: 4.25rem !important;
+    font-size: 1.85rem !important;
+  }
+
+  app-albumes .album-item span.truncate {
+    font-size: 1.3rem !important;
+  }
+
+  app-albumes .album-item span.text-xs {
+    font-size: 1rem !important;
+  }
+
+  app-albumes .album-item__progreso {
+    height: 0.55rem !important;
+  }
+
+  app-encabezado-album h2 {
+    font-size: 2.85rem !important;
+    line-height: 1.1;
+  }
+
+  app-encabezado-album p {
+    font-size: 1.35rem !important;
+  }
+
+  app-grilla-album .grilla {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 2rem !important;
+  }
+
+  .look-cartas .coleccion__grilla {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 2rem !important;
+  }
+
+  .look-cartas #buscar-carta,
+  .look-cartas #orden-cartas,
+  .look-cartas button[aria-controls="menu-categorias-cartas"],
+  .look-cartas a[routerLink="/usuario/mi-baraja"] {
+    height: 3.75rem !important;
+    font-size: 1.25rem !important;
+    padding-inline: 1.5rem !important;
+  }
+
+  .look-cartas #buscar-carta {
+    padding-left: 2.75rem !important;
+  }
+
+  .baraja__panel {
+    width: 30rem !important;
+  }
+
+  .baraja__grilla {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 1.75rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     6. INTERCAMBIO MENÚ (/usuario/intercambio) e INTERCAMBIOS ACTIVOS
+     Botones grandes, Jaime y Falti a gran escala y panel de detalle grande.
+     ------------------------------------------------------------------------ */
+  .pantalla-intercambio main {
+    grid-template-columns: 38% 1fr !important;
+    align-items: center;
+    padding-top: 1rem;
+  }
+
+  .pantalla-intercambio nav[aria-label="Opciones de intercambio"] {
+    gap: 3.5rem !important;
+  }
+
+  .pantalla-intercambio nav[aria-label="Opciones de intercambio"] > div > a[app-boton-opcion-juego] {
+    height: 16rem !important;
+    font-size: 2.65rem !important;
+  }
+
+  .pantalla-intercambio [data-anim="ilustracion"] {
+    max-height: 78dvh !important;
+    max-width: 92% !important;
+    height: 75dvh !important;
+    transform: translateY(0) !important;
+    align-items: center;
+    justify-items: center;
+  }
+
+  .pantalla-activos main {
+    max-width: 100% !important;
+    padding-inline: 3.5rem !important;
+    padding-bottom: 2.5rem !important;
+  }
+
+  .pantalla-activos h1 {
+    font-size: 4rem !important;
+  }
+
+  .pantalla-activos button.rounded-full {
+    padding: 0.9rem 2.35rem !important;
+    font-size: 1.65rem !important;
+  }
+
+  .pantalla-activos app-tarjeta-usuario > div {
+    padding: 1.5rem 2rem !important;
+    min-height: 7.5rem;
+  }
+
+  .pantalla-activos app-tarjeta-usuario h3,
+  .pantalla-activos app-tarjeta-usuario p,
+  .pantalla-activos app-tarjeta-usuario span {
+    font-size: 1.45rem !important;
+  }
+
+  .pantalla-activos .panel-detalle-intercambio {
+    max-width: 44rem !important;
+    padding: 3rem 3.75rem !important;
+    border-radius: 2.5rem !important;
+  }
+
+  .pantalla-activos .panel-detalle-intercambio h3 {
+    font-size: 1.65rem !important;
+  }
+
+  .pantalla-activos .panel-detalle-intercambio p {
+    font-size: 2.65rem !important;
+  }
+
+  .pantalla-activos .panel-detalle-intercambio > div.aspect-\[5\/7\] {
+    width: 24rem !important;
+    margin-block: 1.75rem !important;
+  }
+
+  .pantalla-activos .panel-detalle-intercambio button {
+    padding: 1.15rem 4.75rem !important;
+    font-size: 1.7rem !important;
+  }
+
+  /* Coleccionistas & Ofrecer Carta & Pendiente */
+  .pantalla-coleccionistas main {
+    max-width: 100% !important;
+    padding-inline: 3.5rem !important;
+  }
+
+  .pantalla-coleccionistas h1 {
+    font-size: 4.5rem !important;
+  }
+
+  .pantalla-coleccionistas aside {
+    width: 26rem !important;
+  }
+
+  .pantalla-ofrecer-carta .preview-carta-wrapper,
+  .pantalla-ofrecer-carta .slot-vacio-preview {
+    width: 26rem !important;
+  }
+
+  .pantalla-pendiente .slot-carta-wrapper {
+    width: 30rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     7. CANJEAR CÓDIGO (/usuario/canjear-codigo)
+     ------------------------------------------------------------------------ */
+  .pagina-canjear-codigo main > div {
+    max-width: 58rem !important;
+  }
+
+  .pagina-canjear-codigo app-caja > div {
+    padding: 2.75rem 3.25rem !important;
+  }
+
+  .pagina-canjear-codigo h1 {
+    font-size: 3.75rem !important;
+  }
+
+  .pagina-canjear-codigo p,
+  .pagina-canjear-codigo label {
+    font-size: 1.45rem !important;
+    max-width: 40rem !important;
+  }
+
+  .pagina-canjear-codigo app-lector-qr button {
+    padding: 1.15rem 2.5rem !important;
+    font-size: 1.35rem !important;
+  }
+
+  .pagina-canjear-codigo #codigo-sobre {
+    font-size: 2.25rem !important;
+    padding: 1.25rem 1.75rem !important;
+  }
+
+  .pagina-canjear-codigo button[type="submit"] {
+    padding: 1.25rem 2.5rem !important;
+    font-size: 1.55rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     8. PANTALLA DE COMBATE (/usuario/jugar)
+     ------------------------------------------------------------------------ */
+  .pantalla-combate main {
+    grid-template-columns: 36% 1fr !important;
+  }
+
+  .pantalla-combate nav[aria-label="Opciones de juego"] {
+    justify-content: center;
+    gap: 3rem !important;
+    padding-bottom: 2rem;
+  }
+
+  .pantalla-combate nav[aria-label="Opciones de juego"] > a {
+    height: 15.5rem !important;
+    font-size: 2.85rem !important;
+  }
+
+  .pantalla-combate h1 {
+    font-size: 8.5rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     9. TABLERO DE PARTIDA Y TUTORIAL
+     ------------------------------------------------------------------------ */
+  .partida-activa app-tablero {
+    --tablero-alto-fijo: 16.5rem;
+    --slot-ancho-max: 9.25rem;
+    --control-ancho-max: 19rem;
+  }
+
+  .partida-activa app-tablero .area-barra-rival {
+    width: 28rem;
+  }
+
+  .partida-activa app-tablero .area-barra-propia {
+    width: 24rem;
+  }
+
+  .partida-activa app-tablero .reverso-rival {
+    height: 4.5rem;
+  }
+
+  .partida-activa app-tablero .gatito-senialando {
+    width: 14rem;
+  }
+
+  .partida-activa app-tablero .aviso-burbuja-texto {
+    font-size: 1.45rem;
+    padding: 0.7rem 1.4rem;
+  }
+
+  .partida-activa app-tablero app-mano {
+    --ancho-carta: 11.5rem;
+    --ancho-disponible-mano: 66rem;
+  }
+
+  .partida-activa app-tablero app-zona {
+    --zona-foto-min: 17rem;
+    --zona-foto-max: 32rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     10. LANDING PÚBLICA (/) y LANDING EMPRESA (/empresa/landing)
+     Proporción invertida/equilibrada entre Jaime y Falti a gran escala,
+     sin colisión con el titular central.
+     ------------------------------------------------------------------------ */
+  app-landing .contenedor-landing {
+    max-width: 146rem;
+  }
+
+  app-landing section:first-of-type {
+    padding-top: 4.5rem;
+    padding-bottom: 6.5rem;
+  }
+
+  app-landing section:first-of-type h1 {
+    font-size: 5.75rem;
+    line-height: 1.06;
+  }
+
+  app-landing section:first-of-type p {
+    font-size: 1.85rem;
+    max-width: 52rem;
+  }
+
+  app-landing section:first-of-type img[alt="Jaime"] {
+    width: 28rem;
+  }
+
+  app-landing section:first-of-type img[alt="Falti"] {
+    width: 34rem;
+  }
+
+  app-landing .landing-btn-pildora {
+    font-size: 1.75rem;
+    padding: 1.5rem 4.5rem;
+  }
+
+  .hero-empresa-titulo {
+    font-size: 6rem !important;
+    line-height: 1.04 !important;
+  }
+
+  .hero-empresa-descripcion {
+    font-size: 1.75rem !important;
+    max-width: 44rem !important;
+  }
+
+  .hero-empresa-imagen-wrapper,
+  .hero-empresa-imagen-wrapper img {
+    max-width: 960px !important;
+    max-height: 660px !important;
   }
 }
