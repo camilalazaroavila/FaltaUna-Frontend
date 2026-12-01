@@ -314,7 +314,7 @@ describe('PartidaServicio', () => {
       expect(servicio.enviandoCarta()).toBe(false);
     });
 
-    it('permite retirar una carta provisional antes de finalizar', () => {
+    it('permite retirar una carta provisional antes de finalizar (esperando a que termine POST /jugar si está en vuelo)', () => {
       iniciar();
       const respuesta = new Subject<EstadoPartidaApi>();
       partidaApi.jugarCarta.mockReturnValue(respuesta);
@@ -328,11 +328,36 @@ describe('PartidaServicio', () => {
 
       const res = servicio.retirarCarta(cartaEnMesa);
       expect(res).toBe(true);
+      // Optimísticamente ya volvió a la mano y liberó el slot
+      expect(servicio.lugares().izquierda.propio[2]).toBeNull();
+      // No debe disparar POST /retirar en paralelo mientras POST /jugar sigue en vuelo
+      expect(partidaApi.retirarCarta).not.toHaveBeenCalled();
+
+      // Cuando termina el POST /jugar en vuelo, la cola dispara inmediatamente POST /retirar
+      respuesta.next(
+        estadoApi({
+          cartasEnMesa: [
+            {
+              cartaPartidaId: 11,
+              zonaPartidaId: 10,
+              indice: 2,
+              lado: 'propio',
+              oculta: false,
+              carta: cartaApi(),
+              poderActual: 9,
+            },
+          ],
+          manoPropia: [estadoApi().manoPropia[1]],
+        }),
+      );
+      respuesta.complete();
+
       expect(partidaApi.retirarCarta).toHaveBeenCalledWith(
         7,
         11,
         expect.stringMatching(/^retirar-/),
       );
+      expect(servicio.lugares().izquierda.propio[2]).toBeNull();
     });
 
     it('no permite retirar una carta del rival o confirmada', () => {
