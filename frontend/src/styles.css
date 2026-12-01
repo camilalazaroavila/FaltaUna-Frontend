@@ -64,6 +64,7 @@
 @import "./estilos/estilos-animaciones/animaciones.css";
 @import "./estilos/estilos-animaciones/revelacion-carta.css";
 @import "./estilos/estilos-animaciones/intercambio-animacion.css";
+@import "./estilos/estilos-paginas/responsive-macbook-2560.css";
 
 /* ==========================================================================
    ACENTO DE ENERGÍA (Badges, Textos y Destacados para repetidas y recompensas)

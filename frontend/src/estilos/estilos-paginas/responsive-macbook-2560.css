@@ -1,0 +1,315 @@
+/* ==========================================================================
+   Falta Una - Optimización Responsive Aislada: MacBook 2560×1664 (Retina 2×)
+   --------------------------------------------------------------------------
+   Hardware objetivo: MacBook Air 13.6" (resolución nativa 2560 × 1664 px).
+   Escalado por defecto de macOS (DPR = 2):
+     - Viewport CSS pantalla completa : ~1280 × 832 px
+     - Altura útil efectiva en browser: ~1280 × 650–700 px
+
+   AISLAMIENTO ESTRICTO:
+   Todas las reglas de este archivo viven exclusivamente dentro de la media
+   query específica para DPR >= 2 y rango de viewport lógico MacBook
+   (1200px–1360px de ancho, <= 850px de alto).
+   No modifica ni afecta 1920×1080 (DPR 1 / 1.25 / 1.5), 1366×768 (DPR 1),
+   1440×900+, tablets (<= 1024px) ni mobile (<= 767px).
+   ========================================================================== */
+
+@media (min-width: 1200px) and (max-width: 1360px) and (max-height: 850px) and (min-resolution: 2dppx),
+       (min-width: 1200px) and (max-width: 1360px) and (max-height: 850px) and (-webkit-min-device-pixel-ratio: 2) {
+
+  /* ------------------------------------------------------------------------
+     1. HEADER GLOBAL (logueado, público, auth y landing empresa)
+     Reduce la altura desproporcionada de 139px (~20% de un viewport de 680px)
+     a ~86px totales, liberando ~53px verticales y evitando colisión con la
+     navegación lateral izquierda.
+     ------------------------------------------------------------------------ */
+  app-header > header,
+  app-navbar > header {
+    margin: 0.75rem 1.25rem 0.5rem !important;
+  }
+
+  app-header > header > div {
+    padding: 0.5rem 1.5rem !important;
+    border-radius: 1rem !important;
+  }
+
+  /* Variante pública / auth / navbar empresa (el <header> es el contenedor flex directo) */
+  app-header > header:not(:has(> div > a)),
+  app-navbar > header {
+    padding: 0.5rem 1.5rem !important;
+    border-radius: 1rem !important;
+  }
+
+  app-header > header img,
+  app-navbar > header img {
+    height: 3.125rem !important;
+  }
+
+  app-header > header nav a,
+  app-navbar > header nav a {
+    font-size: 1.05rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     2. NAVEGACIÓN LATERAL CON OLA (app-navegacion-ola)
+     Se centra estrictamente en el área útil debajo del header para garantizar
+     respiro visual y cero superposición incluso a 650–680px de alto.
+     ------------------------------------------------------------------------ */
+  app-navegacion-ola aside.nav-ola--desktop[aria-label] {
+    top: 5.5rem;
+    bottom: 0.75rem;
+    margin-block: auto;
+  }
+
+  /* ------------------------------------------------------------------------
+     3. DASHBOARD PRINCIPAL DEL JUGADOR (/usuario)
+     Equilibra el abanico de sobres, temporizador, chips laterales, CTA
+     principal y da jerarquía protagónica al botón ilustrado de Jaime.
+     ------------------------------------------------------------------------ */
+  .dashboard-contenedor main.area-contenido-con-nav {
+    padding-top: 0.35rem;
+    padding-bottom: 1rem;
+    padding-right: 4rem;
+    --alto-abanico: clamp(16.5rem, 44dvh, 22.5rem);
+  }
+
+  .dashboard-contenedor .temporizador-sobres__slots {
+    top: 0.65rem;
+    right: 1.5rem;
+    width: 12.75rem;
+    gap: 0.65rem;
+  }
+
+  .dashboard-contenedor .temporizador-sobres__digitos {
+    font-size: 2.5rem;
+    line-height: 1.05;
+  }
+
+  .dashboard-contenedor #btn-ver-sobres {
+    margin-top: 0.65rem;
+    padding: 0.75rem 2.75rem;
+    font-size: 1rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     4. EL GATO — BOTÓN DE JUGAR (JAIME · app-boton-jugar)
+     Restaura presencia, legibilidad y proporción destacada en 1280px Retina
+     sin superponerse con los chips de sobres ni con el abanico central.
+     ------------------------------------------------------------------------ */
+  .dashboard-contenedor aside.boton-jaime-aside {
+    bottom: 1.25rem;
+    right: 0;
+  }
+
+  .dashboard-contenedor aside.boton-jaime-aside app-boton-jugar {
+    width: clamp(14.75rem, 19.5vw, 17rem);
+    --reposo-ajuste-x: 16%;
+  }
+
+  .dashboard-contenedor aside.boton-jaime-aside app-boton-jugar .boton-jugar__globo {
+    font-size: 1.05rem;
+    padding: 0.42rem 1rem;
+    left: calc(20% + var(--globo-desplazamiento-x, 0px) + var(--reposo-ajuste-x) - 4%);
+  }
+
+  /* ------------------------------------------------------------------------
+     5. PANTALLA DE COMBATE (/usuario/jugar)
+     Evita que el tercer botón ("TUTORIAL") se recorte en altura reducida
+     y mantiene el título y la ilustración de Jaime bien balanceados.
+     ------------------------------------------------------------------------ */
+  .pantalla-combate > div:has(> a[routerLink="/usuario"]) {
+    padding-top: 0.35rem;
+  }
+
+  .pantalla-combate main {
+    padding-top: 0.5rem;
+  }
+
+  .pantalla-combate nav[aria-label="Opciones de juego"] {
+    justify-content: center;
+    gap: clamp(0.9rem, 2.6dvh, 1.65rem);
+    padding-bottom: 1rem;
+  }
+
+  .pantalla-combate nav[aria-label="Opciones de juego"] > a {
+    height: clamp(4.75rem, 19dvh, 8.25rem);
+    font-size: clamp(1.5rem, 2.3vw, 2rem) !important;
+  }
+
+  .pantalla-combate h1 {
+    font-size: clamp(3.25rem, 8.5dvh, 5.25rem);
+  }
+
+  /* ------------------------------------------------------------------------
+     6. VISTAS DE COLECCIÓN, ÁLBUMES Y MISIONES
+     Ahorra aire muerto superior debajo del header para mostrar más contenido
+     útil en el primer pliegue sin sacrificar claridad ni ritmo.
+     ------------------------------------------------------------------------ */
+  .look-cartas.area-contenido-con-nav {
+    padding-top: 0.25rem;
+  }
+
+  .look-cartas.area-contenido-con-nav > div:first-child {
+    padding-top: 0.5rem;
+  }
+
+  .look-cartas.area-contenido-con-nav > div:nth-child(2) {
+    padding-block: 0.65rem;
+  }
+
+  .look-cartas .coleccion__grilla {
+    grid-template-columns: repeat(auto-fill, minmax(9.75rem, 1fr));
+    gap: 1.15rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     7. LANDING PÚBLICA (/) — HERO ABOVE THE FOLD
+     Ajusta el ritmo vertical del hero para que personajes, titular, CTA y
+     franja de marcas se encuadren con equilibrio en 1280×832 y 1280×680.
+     ------------------------------------------------------------------------ */
+  app-landing section:first-of-type {
+    padding-top: 2.25rem;
+    padding-bottom: 3.5rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     8. TABLERO DE PARTIDA Y TUTORIAL (.partida-activa / app-tablero)
+     Evita scrollbar vertical innecesaria en pantalla completa.
+     ------------------------------------------------------------------------ */
+  .partida-activa,
+  body:has(.partida-activa) {
+    overflow: hidden;
+  }
+}
+
+/* ==========================================================================
+   Sub-banda de altura útil reducida (1280 × 650–740 px en browser macOS)
+   Refinamientos verticales sutiles cuando la barra del navegador + Dock
+   reducen la altura visible de la ventana por debajo de 740px.
+   ========================================================================== */
+@media (min-width: 1200px) and (max-width: 1360px) and (max-height: 740px) and (min-resolution: 2dppx),
+       (min-width: 1200px) and (max-width: 1360px) and (max-height: 740px) and (-webkit-min-device-pixel-ratio: 2) {
+
+  /* Header aún más estilizado para conservar máximo espacio vertical */
+  app-header > header,
+  app-navbar > header {
+    margin: 0.5rem 1.25rem 0.35rem !important;
+  }
+
+  app-header > header > div,
+  app-header > header:not(:has(> div > a)),
+  app-navbar > header {
+    padding: 0.4rem 1.35rem !important;
+  }
+
+  app-header > header img,
+  app-navbar > header img {
+    height: 2.75rem !important;
+  }
+
+  /* Sidebar centrada debajo del header compacto sin riesgo de colisión */
+  app-navegacion-ola aside.nav-ola--desktop[aria-label] {
+    top: 4.75rem;
+    bottom: 0.5rem;
+  }
+
+  /* Dashboard: ritmo compacto sin encoger a Jaime ni cortar VER SOBRES */
+  .dashboard-contenedor main.area-contenido-con-nav {
+    padding-top: 0.25rem;
+    padding-bottom: 0.75rem;
+    --alto-abanico: clamp(14.5rem, 42dvh, 18.75rem);
+  }
+
+  .dashboard-contenedor .temporizador-sobres__digitos {
+    font-size: 2.15rem;
+  }
+
+  .dashboard-contenedor .temporizador-sobres__slots {
+    top: 0.35rem;
+    right: 1.25rem;
+    width: 12.25rem;
+    gap: 0.5rem;
+  }
+
+  .dashboard-contenedor #btn-ver-sobres {
+    margin-top: 0.45rem;
+    padding: 0.65rem 2.5rem;
+    font-size: 0.95rem;
+  }
+
+  .dashboard-contenedor aside.boton-jaime-aside {
+    bottom: 0.75rem;
+  }
+
+  .dashboard-contenedor aside.boton-jaime-aside app-boton-jugar {
+    width: clamp(14rem, 18.5vw, 15.75rem);
+  }
+
+  /* Combate: 3 opciones completamente visibles con sombra íntegra */
+  .pantalla-combate nav[aria-label="Opciones de juego"] {
+    gap: 0.85rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .pantalla-combate nav[aria-label="Opciones de juego"] > a {
+    height: clamp(4.5rem, 18.5dvh, 7.25rem);
+    font-size: 1.65rem !important;
+  }
+
+  .pantalla-combate h1 {
+    font-size: clamp(2.85rem, 8dvh, 4.25rem);
+  }
+
+  /* Tablero de partida: separación limpia entre slots inferiores y HUD/mano */
+  .partida-activa app-tablero {
+    --tablero-alto-fijo: 13.75rem;
+    --slot-ancho-max: 4.8rem;
+  }
+
+  .partida-activa app-tablero app-zona .zona-slots {
+    margin-bottom: 0.45rem;
+  }
+
+  .partida-activa app-tablero app-zona .zona-slots--propio {
+    margin-top: 0.45rem;
+  }
+
+  .partida-activa app-tablero app-zona .zona-foto {
+    height: clamp(2.5rem, 14dvh, 4.5rem);
+    width: clamp(8.25rem, min(72cqw, 23dvh), 12rem);
+  }
+
+  .partida-activa app-tablero app-mano {
+    --ancho-carta: clamp(4.15rem, 6.2cqw, 5.25rem);
+  }
+
+  /* Landing pública: hero y CTA cómodamente sobre el primer pliegue */
+  app-landing section:first-of-type {
+    padding-top: 1.15rem;
+    padding-bottom: 1.85rem;
+  }
+
+  app-landing section:first-of-type h1 {
+    font-size: 3.1rem;
+    line-height: 1.05;
+  }
+
+  app-landing section:first-of-type p {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+  }
+
+  app-landing section:first-of-type img {
+    width: 16.5rem;
+  }
+
+  /* Misiones: encuadre holgado de cabecera, barra y 4 tarjetas */
+  .misiones__area .misiones__cabecera {
+    margin-top: 0.1rem !important;
+    gap: 0.35rem;
+  }
+
+  .misiones__area main {
+    margin-top: 0.35rem !important;
+  }
+}
