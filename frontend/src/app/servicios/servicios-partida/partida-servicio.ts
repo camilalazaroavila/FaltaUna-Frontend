@@ -161,6 +161,7 @@ interface CartaMesaVista {
 /** Jugada pendiente en la cola secuencial. */
 interface JugadaEncolada {
   readonly id: string;
+  readonly tipo?: 'jugar' | 'retirar';
   readonly carta: Carta;
   readonly lugar: NombreLugar;
   readonly indice: number;
@@ -773,14 +774,8 @@ export class PartidaServicio {
     ].join(':');
     const clave = this.clavePara('jugar', firma);
 
-    // Evitar duplicados si la misma carta o el mismo slot ya están encolados
-    const yaEncolada = this.colaJugadas.some(
-      (j) =>
-        (cartaPartidaId != null && j.carta.cartaPartidaId === cartaPartidaId) ||
-        j.carta.id === enMano.id ||
-        (j.zonaPartidaId === zona.zonaPartidaId && j.indice === indice) ||
-        j.claveIdempotencia === clave,
-    );
+    // Evitar duplicados si la misma clave ya está encolada
+    const yaEncolada = this.colaJugadas.some((j) => j.claveIdempotencia === clave);
     if (yaEncolada) {
       if (typeof ngDevMode !== 'undefined' && ngDevMode) {
         console.info('[PartidaServicio] Se descartó jugada idéntica o ya encolada', {
@@ -902,6 +897,77 @@ export class PartidaServicio {
     const jugada = this.colaJugadas[0];
     const epoca = this.epoca;
     const momentoEnvio = Date.now();
+
+    if (jugada.tipo === 'retirar') {
+      const cartaPartidaId =
+        jugada.carta.cartaPartidaId ??
+        (typeof jugada.carta.id === 'number' ? jugada.carta.id : 0);
+
+      this.partidaApi
+        .retirarCarta(jugada.partidaId, cartaPartidaId, jugada.claveIdempotencia)
+        .pipe(
+          tap((nuevoEstado) => {
+            if (!this.esEpocaActual(epoca) || !this.esPartidaActual(jugada.partidaId)) {
+              return;
+            }
+
+            this.olvidarClave('retirar');
+            this.olvidarClavesDeCarta(cartaPartidaId, jugada.carta.id);
+
+            const idx = this.colaJugadas.findIndex((j) => j.id === jugada.id);
+            if (idx !== -1) {
+              this.colaJugadas.splice(idx, 1);
+            }
+
+            if (this.colaJugadas.length === 0) {
+              this.aplicarEstado(nuevoEstado);
+            } else {
+              this.reconciliarEstadoConCola(nuevoEstado);
+            }
+
+            this.procesarSiguienteJugada();
+          }),
+          catchError((error: unknown) => {
+            if (!this.esEpocaActual(epoca)) {
+              return EMPTY;
+            }
+
+            this.olvidarClave('retirar');
+            this.olvidarClavesDeCarta(cartaPartidaId, jugada.carta.id);
+
+            const idx = this.colaJugadas.findIndex((j) => j.id === jugada.id);
+            if (idx !== -1) {
+              this.colaJugadas.splice(idx, 1);
+            }
+
+            this.registrarError(error, false);
+            const consulta$ = this.partidaApi.obtenerEstado(jugada.partidaId);
+            if (!consulta$) {
+              this.procesarSiguienteJugada();
+              return EMPTY;
+            }
+
+            return consulta$.pipe(
+              tap((estadoServidor) => {
+                if (this.esEpocaActual(epoca) && this.esPartidaActual(jugada.partidaId)) {
+                  if (this.colaJugadas.length === 0) {
+                    this.aplicarEstado(estadoServidor);
+                  } else {
+                    this.reconciliarEstadoConCola(estadoServidor);
+                  }
+                }
+                this.procesarSiguienteJugada();
+              }),
+              catchError(() => {
+                this.procesarSiguienteJugada();
+                return EMPTY;
+              }),
+            );
+          }),
+        )
+        .subscribe();
+      return;
+    }
 
     if (typeof ngDevMode !== 'undefined' && ngDevMode) {
       console.info('[PartidaJugada] Enviando jugada:', {
@@ -1100,13 +1166,49 @@ export class PartidaServicio {
 
     let ticketsRestantes = estado.ticketsActuales;
     let manoRestante = [...estado.mano];
-    const cartasMesaActualizadas = [...estado.cartasMesa];
+    let cartasMesaActualizadas = [...estado.cartasMesa];
     const zonasActualizadas = {
       izquierda: { ...estado.zonas.izquierda },
       derecha: { ...estado.zonas.derecha },
     };
 
     for (const jugada of this.colaJugadas) {
+      if (jugada.tipo === 'retirar') {
+        ticketsRestantes = Math.min(estado.ticketsMaximos, ticketsRestantes + jugada.costo);
+        const estabaEnMesa = cartasMesaActualizadas.some(
+          (c) =>
+            c.lado === 'propio' &&
+            ((jugada.carta.cartaPartidaId != null && c.carta.cartaPartidaId === jugada.carta.cartaPartidaId) ||
+              c.carta.id === jugada.carta.id),
+        );
+        cartasMesaActualizadas = cartasMesaActualizadas.filter(
+          (c) =>
+            !(
+              c.lado === 'propio' &&
+              ((jugada.carta.cartaPartidaId != null && c.carta.cartaPartidaId === jugada.carta.cartaPartidaId) ||
+                c.carta.id === jugada.carta.id)
+            ),
+        );
+
+        const yaEnMano = manoRestante.some(
+          (m) =>
+            (jugada.carta.cartaPartidaId != null && m.cartaPartidaId === jugada.carta.cartaPartidaId) ||
+            m.id === jugada.carta.id,
+        );
+        if (!yaEnMano) {
+          manoRestante.push({ ...jugada.carta, jugable: true });
+        }
+
+        if (estabaEnMesa && jugada.lugar) {
+          const poderCarta = jugada.carta.poderBase ?? jugada.carta.atributoDerecho ?? 0;
+          zonasActualizadas[jugada.lugar].poderPropio = Math.max(
+            0,
+            zonasActualizadas[jugada.lugar].poderPropio - poderCarta,
+          );
+        }
+        continue;
+      }
+
       ticketsRestantes = Math.max(0, ticketsRestantes - jugada.costo);
       manoRestante = manoRestante.filter((item) => {
         if (jugada.carta.cartaPartidaId != null && item.cartaPartidaId != null) {
@@ -1244,12 +1346,31 @@ export class PartidaServicio {
       return false;
     }
 
-    // 1. Si estaba encolada detrás de otra (índice > 0), no llegó a salir a la red: revertir localmente
-    const idxCola = this.colaJugadas.findIndex(
+    // Evitar retiro duplicado si ya hay un retiro encolado para esta misma carta
+    const retiroYaEncolado = this.colaJugadas.some(
       (j) =>
-        (cartaPartidaId != null && j.carta.cartaPartidaId === cartaPartidaId) ||
-        j.carta.id === carta.id,
+        j.tipo === 'retirar' &&
+        ((cartaPartidaId != null && j.carta.cartaPartidaId === cartaPartidaId) ||
+          j.carta.id === carta.id),
     );
+    if (retiroYaEncolado) {
+      return false;
+    }
+
+    // 1. Si estaba encolada para jugar detrás de otra (índice > 0), no llegó a salir a la red: revertir localmente
+    let idxCola = -1;
+    for (let i = this.colaJugadas.length - 1; i >= 0; i--) {
+      const j = this.colaJugadas[i];
+      if (
+        j.tipo !== 'retirar' &&
+        ((cartaPartidaId != null && j.carta.cartaPartidaId === cartaPartidaId) ||
+          j.carta.id === carta.id)
+      ) {
+        idxCola = i;
+        break;
+      }
+    }
+
     if (idxCola > 0) {
       const jugada = this.colaJugadas[idxCola];
       this.colaJugadas.splice(idxCola, 1);
@@ -1258,14 +1379,7 @@ export class PartidaServicio {
       return true;
     }
 
-    if (idxCola === 0) {
-      this.colaJugadas.splice(0, 1);
-      if (this.colaJugadas.length === 0) {
-        this.jugandoEnCurso = false;
-      }
-    }
-
-    // 2. Si ya estaba en la mesa (enviada al servidor)
+    // 2. Si ya estaba en la mesa (o su POST /jugar está actualmente en vuelo en idxCola === 0)
     const idxMesa = estado.cartasMesa.findIndex(
       (c) =>
         c.lado === 'propio' &&
@@ -1326,47 +1440,29 @@ export class PartidaServicio {
       this.ubicacionFijaCartas.delete(`cid-${carta.id}`);
     }
 
+    const ahora = Date.now();
     const clave = this.clavePara('retirar', `${estado.partidaId}:${estado.ronda}:${cartaPartidaId}`);
-    const epoca = this.epoca;
-    this.enviandoCartaSignal.set(true);
-    this.ultimaJugadaTimestamp = Date.now();
-    this.secuenciaJugadas++;
+    const jugadaRetiro: JugadaEncolada = {
+      id: `retiro-${ahora}-${this.generarId()}`,
+      tipo: 'retirar',
+      carta: cartaEnMesa.carta,
+      lugar: lugar ?? 'izquierda',
+      indice: cartaEnMesa.slot ?? 0,
+      costo,
+      zonaPartidaId: cartaEnMesa.zonaPartidaId ?? 0,
+      partidaId: estado.partidaId,
+      ronda: estado.ronda,
+      claveIdempotencia: clave,
+      timestamp: ahora,
+    };
 
-    this.partidaApi
-      .retirarCarta(estado.partidaId, cartaPartidaId, clave)
-      .pipe(
-        tap((nuevoEstado) => {
-          this.enviandoCartaSignal.set(false);
-          if (!this.esEpocaActual(epoca) || !this.esPartidaActual(estado.partidaId)) {
-            return;
-          }
-          this.olvidarClave('retirar');
-          this.olvidarClavesDeCarta(cartaPartidaId, carta.id);
-          this.aplicarEstado(nuevoEstado);
-        }),
-        catchError((error: unknown) => {
-          this.enviandoCartaSignal.set(false);
-          this.olvidarClave('retirar');
-          this.olvidarClavesDeCarta(cartaPartidaId, carta.id);
-          if (!this.esEpocaActual(epoca)) {
-            return EMPTY;
-          }
-          this.registrarError(error, true);
-          this.partidaApi
-            .obtenerEstado(estado.partidaId)
-            .pipe(
-              tap((estadoServidor) => {
-                if (this.esEpocaActual(epoca) && this.esPartidaActual(estado.partidaId)) {
-                  this.aplicarEstado(estadoServidor);
-                }
-              }),
-              catchError(() => EMPTY),
-            )
-            .subscribe();
-          return EMPTY;
-        }),
-      )
-      .subscribe();
+    this.secuenciaJugadas += 1;
+    this.ultimaJugadaTimestamp = ahora;
+    this.colaJugadas.push(jugadaRetiro);
+
+    if (!this.jugandoEnCurso) {
+      this.procesarSiguienteJugada();
+    }
 
     return true;
   }
@@ -1564,6 +1660,13 @@ export class PartidaServicio {
     const partidaId = estado.partidaId;
     const rondaActual = estado.ronda;
 
+    // Al confirmar el cierre de la ronda, todas las cartas propias que estaban en la mesa pasan a ser confirmadas
+    estado.cartasMesa.forEach((c) => {
+      if (c.lado === 'propio' && c.carta.cartaPartidaId != null) {
+        this.cartasConfirmadasRonda.add(c.carta.cartaPartidaId);
+      }
+    });
+
     this.confirmandoSignal.set(true);
     this.errorSignal.set(null);
     this.anuncioSignal.set('Cerrando la ronda…');
@@ -1731,6 +1834,18 @@ export class PartidaServicio {
       estado.cartasEnMesa.forEach((c) => {
         if (c.lado === 'propio' && c.cartaPartidaId != null) {
           this.cartasConfirmadasRonda.add(c.cartaPartidaId);
+        }
+      });
+      estado.zonas?.forEach((z) => {
+        z.cartas?.forEach((c) => {
+          if (c.lado === 'propio' && c.cartaPartidaId != null) {
+            this.cartasConfirmadasRonda.add(c.cartaPartidaId);
+          }
+        });
+      });
+      anterior?.cartasMesa.forEach((c) => {
+        if (c.lado === 'propio' && c.carta.cartaPartidaId != null) {
+          this.cartasConfirmadasRonda.add(c.carta.cartaPartidaId);
         }
       });
     }

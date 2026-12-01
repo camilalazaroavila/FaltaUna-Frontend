@@ -89,7 +89,7 @@
     >
       <div class="aviso-burbuja-texto" appTooltipPartida="Aviso de rotación: Al comenzar la próxima ronda, esta zona cambiará por un nuevo local con nuevos efectos.">
         <span class="block">Esta zona va a cambiar</span>
-        <span class="block text-marca-secundaria text-[0.65rem] sm:text-[0.75rem] tracking-wider">el turno que sigue</span>
+        <span class="aviso-subtexto block text-marca-secundaria text-[0.62rem] md:text-[0.8rem] tracking-wider">el turno que sigue</span>
       </div>
       <div class="gatito-marco" appTooltipPartida="Jaime">
         <img
@@ -141,7 +141,7 @@
         data-tutorial="mano"
         [cartas]="servicio.manoPropia()"
         [referencia]="host"
-        [bloquearArrastre]="bloquearArrastre() || servicio.propioListo()"
+        [bloquearArrastre]="bloquearArrastre() || enConteo() || servicio.propioListo()"
         (ver)="alVerCarta($event)"
         (arrastreInicio)="alIniciarArrastre($event)"
         (arrastreFin)="alTerminarArrastre($event)"

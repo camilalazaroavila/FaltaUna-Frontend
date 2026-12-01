@@ -181,13 +181,25 @@ export class Tablero implements OnDestroy {
     });
 
     effect(() => {
+      const resultado = this.servicio.resultadoRonda();
+      if (resultado && resultado.numero !== this.ultimoResultadoAnimado) {
+        this.ultimoResultadoAnimado = resultado.numero;
+        untracked(() => {
+          this.iniciarConteoSecuencial(resultado);
+        });
+      }
+    });
+
+    effect(() => {
       const propia = this.servicio.barraPropia();
       const rival = this.servicio.barraRival();
       const deltaPropio = this.servicio.deltaPuntosPropio();
       const deltaRival = this.servicio.deltaPuntosRival();
       const lugares = this.servicio.lugares();
+      const resultado = this.servicio.resultadoRonda();
+      const pendienteConteo = resultado !== null && resultado.numero !== this.ultimoResultadoAnimado;
 
-      if (!this.enConteo()) {
+      if (!this.enConteo() && !pendienteConteo) {
         this.puntosBarraPropiaVisual.set(propia);
         this.puntosBarraRivalVisual.set(rival);
         this.deltaBarraPropiaVisual.set(deltaPropio);
@@ -195,16 +207,6 @@ export class Tablero implements OnDestroy {
         this.zonasVisuales.set({
           izquierda: lugares.izquierda.zona,
           derecha: lugares.derecha.zona,
-        });
-      }
-    });
-
-    effect(() => {
-      const resultado = this.servicio.resultadoRonda();
-      if (resultado && resultado.numero !== this.ultimoResultadoAnimado) {
-        this.ultimoResultadoAnimado = resultado.numero;
-        untracked(() => {
-          this.iniciarConteoSecuencial(resultado);
         });
       }
     });
@@ -508,7 +510,7 @@ export class Tablero implements OnDestroy {
   }
 
   protected readonly esProvisionalFn = (carta: Carta): boolean =>
-    this.servicio.esCartaProvisional(carta);
+    !this.enConteo() && this.servicio.esCartaProvisional(carta);
 
   protected alRetirarCarta(carta: Carta): void {
     if (this.enConteo()) {
