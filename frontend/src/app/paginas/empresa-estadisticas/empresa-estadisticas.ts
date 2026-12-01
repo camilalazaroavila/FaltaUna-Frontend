@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal, OnInit } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { Esqueleto } from '@compartidos/componentes/feedback/esqueleto/esqueleto';
 import { EstadisticasEmpresaService } from '@app/servicios/estadisticas-empresa-service';
@@ -103,6 +103,7 @@ export class EmpresaEstadisticas implements OnInit {
 
   protected readonly marcas = signal< readonly MarcaOpcion[]>([]);
   protected readonly marcaSeleccionadaId = signal<number | undefined>(undefined);
+  protected readonly modalTopCartasAbierto = signal(false);
 
   ngOnInit(): void {
     this.cargarMarcas();
@@ -231,7 +232,7 @@ export class EmpresaEstadisticas implements OnInit {
     }));
   });
 
-  /** Ranking de cartas por cantidad de favoritos (top 3). */
+  /** Ranking de cartas por cantidad de favoritos (top 3 para la tarjeta). */
   protected readonly topCartas = computed<readonly CartaTopEmpresa[]>(() => {
     const lista = this.datos()?.cartasMasQueridas ?? [];
     return lista.slice(0, 3).map((c) => ({
@@ -240,6 +241,31 @@ export class EmpresaEstadisticas implements OnInit {
       favoritos: c.cantidadFavoritos,
     }));
   });
+
+  /** Ranking ampliado (top 10 para el pop-up "Ver más"). */
+  protected readonly top10Cartas = computed<readonly CartaTopEmpresa[]>(() => {
+    const lista = this.datos()?.cartasMasQueridas ?? [];
+    return lista.slice(0, 10).map((c) => ({
+      nombre: c.nombreCarta,
+      album: c.nombreAlbum,
+      favoritos: c.cantidadFavoritos,
+    }));
+  });
+
+  protected abrirModalTopCartas(): void {
+    this.modalTopCartasAbierto.set(true);
+  }
+
+  protected cerrarModalTopCartas(): void {
+    this.modalTopCartasAbierto.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected alPresionarEscape(): void {
+    if (this.modalTopCartasAbierto()) {
+      this.cerrarModalTopCartas();
+    }
+  }
 
   /** Fondo del donut: conecta los tramos de rareza de a uno respetando su peso. */
   protected readonly donutFondo = computed(() => {

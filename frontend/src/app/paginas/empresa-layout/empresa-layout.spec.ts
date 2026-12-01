@@ -4,7 +4,10 @@ import { EMPTY } from 'rxjs';
 import { AuthService } from '@servicios/auth.service';
 import { EmpresaLayout } from './empresa-layout';
 
-type LayoutConDestino = { destinoLogo: () => string | null };
+type LayoutConDestino = {
+  destinoLogo: () => string | null;
+  fondoActual: () => string | null;
+};
 
 describe('EmpresaLayout · destino del logo', () => {
   const crear = (url: string): LayoutConDestino => {
@@ -44,5 +47,28 @@ describe('EmpresaLayout · destino del logo', () => {
   it('habilita el logo recién en el paso final del alta (álbum creado)', () => {
     TestBed.resetTestingModule();
     expect(crear('/empresa/album/crear/listo').destinoLogo()).toBe('/empresa/panel');
+  });
+
+  it('asigna el fondo correcto a cada vista del modo empresa', () => {
+    const rutasFondo2 = [
+      '/empresa',
+      '/empresa/album/crear/album',
+      '/empresa/panel/estadisticas',
+      '/empresa/panel/empleados',
+    ];
+    for (const ruta of rutasFondo2) {
+      TestBed.resetTestingModule();
+      expect(crear(ruta).fondoActual()).toBe('/imagenes/fondos/fondo-empresa2.png');
+    }
+
+    const rutasFondo1 = [
+      '/empresa/album/crear/marca',
+      '/empresa/album/crear/vista-previa',
+      '/empresa/panel/albumes',
+    ];
+    for (const ruta of rutasFondo1) {
+      TestBed.resetTestingModule();
+      expect(crear(ruta).fondoActual()).toBe('/imagenes/fondos/fondo-empresa1.png');
+    }
   });
 });

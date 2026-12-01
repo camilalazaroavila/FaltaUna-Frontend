@@ -70,7 +70,7 @@ describe('EmpresaAlbumCartas (Given-When-Then)', () => {
     expect(router.navigate).not.toHaveBeenCalledWith(['/empresa/album/crear/vista-previa']);
   });
 
-  it('Dado el componente Paso 3 con al menos 2 cartas cargadas y con nombres válidos, Cuando se presiona Siguiente Paso, Entonces navega con éxito a la vista previa (Paso 4)', () => {
+  it('Dado el componente Paso 3 con al menos 2 cartas cargadas y nombres válidos pero sin nombre de álbum, Cuando se presiona Siguiente Paso, Entonces no navega a la vista previa', () => {
     // Given
     const cartas = Array(12).fill(null);
     cartas[0] = new File(['dummy1'], 'carta1.png', { type: 'image/png' });
@@ -78,6 +78,28 @@ describe('EmpresaAlbumCartas (Given-When-Then)', () => {
     borrador.imagenes.set(cartas);
     borrador.establecerNombreCarta(0, 'Carta 1');
     borrador.establecerNombreCarta(1, 'Carta 2');
+    borrador.nombreAlbum.set('');
+
+    const fixture = TestBed.createComponent(EmpresaAlbumCartas);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // When
+    (component as unknown as { siguiente: () => void }).siguiente();
+
+    // Then
+    expect(router.navigate).not.toHaveBeenCalledWith(['/empresa/album/crear/vista-previa']);
+  });
+
+  it('Dado el componente Paso 3 con al menos 2 cartas cargadas, nombres válidos y nombre del álbum, Cuando se presiona Siguiente Paso, Entonces navega con éxito a la vista previa (Paso 4)', () => {
+    // Given
+    const cartas = Array(12).fill(null);
+    cartas[0] = new File(['dummy1'], 'carta1.png', { type: 'image/png' });
+    cartas[1] = new File(['dummy2'], 'carta2.png', { type: 'image/png' });
+    borrador.imagenes.set(cartas);
+    borrador.establecerNombreCarta(0, 'Carta 1');
+    borrador.establecerNombreCarta(1, 'Carta 2');
+    borrador.nombreAlbum.set('Colección Verano');
 
     const fixture = TestBed.createComponent(EmpresaAlbumCartas);
     const component = fixture.componentInstance;
@@ -133,9 +155,13 @@ describe('EmpresaAlbumCartas (Given-When-Then)', () => {
     const cartas = el.querySelectorAll('app-carta');
     expect(cartas.length).toBe(12);
 
-    const inputs = el.querySelectorAll<HTMLInputElement>('input[type="text"]');
+    const inputs = el.querySelectorAll<HTMLInputElement>('input[type="text"]:not(#nombreAlbum)');
     expect(inputs.length).toBe(12);
     expect(inputs[0].maxLength).toBe(15);
+
+    const inputNombreAlbum = el.querySelector<HTMLInputElement>('#nombreAlbum');
+    expect(inputNombreAlbum).toBeTruthy();
+    expect(inputNombreAlbum?.required).toBe(true);
 
     // Simular escritura de nombre
     inputs[0].value = 'Carta Especial';

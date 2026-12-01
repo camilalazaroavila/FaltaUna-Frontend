@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import type { UsuarioRespuesta } from '@modelos/usuario.model';
+import { AlbumesService } from '@servicios/albumes.service';
 import { UsuariosService } from '@servicios/usuario.service';
 
 @Component({
@@ -10,7 +11,9 @@ import { UsuariosService } from '@servicios/usuario.service';
 })
 export class EmpresaEmpleados implements OnInit {
   private readonly usuariosService = inject(UsuariosService);
+  private readonly albumesService = inject(AlbumesService);
 
+  protected readonly nombreMarca = signal('');
   protected readonly nombreUsuario = signal('');
   protected readonly email = signal('');
   protected readonly password = signal('');
@@ -28,7 +31,20 @@ export class EmpresaEmpleados implements OnInit {
   protected readonly eliminandoId = signal<number | null>(null);
 
   ngOnInit(): void {
+    this.cargarNombreMarca();
     this.cargarEmpleados();
+  }
+
+  private cargarNombreMarca(): void {
+    this.albumesService.obtenerMisAlbumes().subscribe({
+      next: (colecciones) => {
+        const marca = colecciones.find((c) => c.marcaNombre)?.marcaNombre ?? '';
+        this.nombreMarca.set(marca);
+      },
+      error: () => {
+        // Silencioso: no bloquea la gestión de empleados
+      },
+    });
   }
 
   protected cargarEmpleados(): void {

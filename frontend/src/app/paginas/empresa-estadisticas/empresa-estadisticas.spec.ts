@@ -207,6 +207,43 @@ describe('EmpresaEstadisticas', () => {
     expect(estadisticasMock.obtenerEstadisticas).toHaveBeenCalledWith(undefined);
   });
 
+  it('muestra el nombre de la marca junto al título, sin la pastilla Todas las marcas, y permite abrir y cerrar el pop-up Top 10', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const h1 = el.querySelector('h1');
+    expect(h1?.textContent).toContain('ESTADÍSTICAS');
+    expect(h1?.textContent).toContain('Havanna');
+    expect(el.textContent).not.toContain('Todas las marcas');
+
+    // Cargar 10 cartas para verificar top10Cartas y el modal
+    const diezCartas = Array.from({ length: 12 }, (_, i) => ({
+      posicion: i + 1,
+      cartaId: i + 1,
+      nombreCarta: `Carta ${i + 1}`,
+      nombreAlbum: 'Álbum Demo',
+      cantidadFavoritos: 100 - i,
+    }));
+    componente['datos'].set({ ...ESTADISTICAS_MOCK, cartasMasQueridas: diezCartas });
+    fixture.detectChanges();
+
+    expect(componente['topCartas']()).toHaveLength(3);
+    expect(componente['top10Cartas']()).toHaveLength(10);
+
+    const btnVerMas = [...el.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Ver más'),
+    );
+    expect(btnVerMas).toBeTruthy();
+    btnVerMas!.click();
+    fixture.detectChanges();
+
+    const dialogo = el.querySelector('[role="dialog"]');
+    expect(dialogo).toBeTruthy();
+    expect(dialogo?.querySelectorAll('li')).toHaveLength(10);
+
+    componente['alPresionarEscape']();
+    fixture.detectChanges();
+    expect(el.querySelector('[role="dialog"]')).toBeNull();
+  });
+
   it('maneja errores cuando falla la carga de estadísticas', () => {
     estadisticasMock.obtenerEstadisticas.mockReturnValueOnce(
       throwError(() => new Error('Fallo HTTP')),

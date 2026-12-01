@@ -111,7 +111,7 @@ export class EmpleadoDashboard {
     const slug = nombre.toLowerCase().replace(/^empleado-?/, '').trim();
     if (!slug) return 'Falta Una';
     if (slug.includes('falta-una')) return 'Falta Una';
-    if (slug.includes('mcdonald')) return "McDonald's";
+    if (slug.includes('mcdonald')) return 'McDonald\'s';
     if (slug.includes('vitrea')) return 'Vítrea & Cobalto';
     if (slug.includes('aura')) return 'Aura';
     return slug.charAt(0).toUpperCase() + slug.slice(1);

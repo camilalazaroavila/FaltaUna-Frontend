@@ -77,6 +77,7 @@ export interface CuponBorradorSolicitud {
 /** Datos comunes del borrador (pasos 2 a 4). Los nombres coinciden con `CrearBorradorAlbumSolicitud` del back. */
 export interface DatosBorradorAlbum {
   nombreMarca: string;
+  nombreColeccion?: string;
   descripcion: string;
   emailContacto: string;
   redSocial: string;

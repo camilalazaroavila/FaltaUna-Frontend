@@ -22,8 +22,17 @@ import { HeaderEmpresa } from '@compartidos/componentes/layout/header-empresa/he
   imports: [RouterOutlet, HeaderEmpresa],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-header-empresa [destinoLogo]="destinoLogo()" (cerrarSesion)="cerrarSesion()" />
-    <router-outlet />
+    <div class="relative isolate flex min-h-dvh flex-col">
+      @if (fondoActual(); as fondo) {
+        <div
+          class="pointer-events-none fixed inset-0 -z-10 bg-cover bg-bottom bg-no-repeat"
+          [style.background-image]="'url(' + fondo + ')'"
+          aria-hidden="true"
+        ></div>
+      }
+      <app-header-empresa [destinoLogo]="destinoLogo()" (cerrarSesion)="cerrarSesion()" />
+      <router-outlet />
+    </div>
   `,
 })
 export class EmpresaLayout {
@@ -33,11 +42,41 @@ export class EmpresaLayout {
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
-      map(() => this.router.url),
+      map((evento) => evento.urlAfterRedirects || this.router.url),
       startWith(this.router.url),
     ),
     { initialValue: this.router.url },
   );
+
+  /**
+   * Imagen de fondo del modo empresa según la ruta activa.
+   * - fondo-empresa2.png: Paso 1 (planes), Paso 3 (cartas), Estadísticas y Empleados.
+   * - fondo-empresa1.png: Paso 2 (marca), Paso 4 (vista previa) y Álbumes (grilla y detalle).
+   */
+  protected readonly fondoActual = computed<string | null>(() => {
+    const ruta = this.url().split('?')[0].split('#')[0].replace(/\/+$/, '');
+
+    if (
+      ruta === '/empresa' ||
+      ruta === '/empresa/panel' ||
+      ruta.startsWith('/empresa/album/crear/album') ||
+      ruta.startsWith('/empresa/panel/estadisticas') ||
+      ruta.startsWith('/empresa/panel/empleados')
+    ) {
+      return '/imagenes/fondos/fondo-empresa2.png';
+    }
+
+    if (
+      ruta === '/empresa/album/crear' ||
+      ruta.startsWith('/empresa/album/crear/marca') ||
+      ruta.startsWith('/empresa/album/crear/vista-previa') ||
+      ruta.startsWith('/empresa/panel/albumes')
+    ) {
+      return '/imagenes/fondos/fondo-empresa1.png';
+    }
+
+    return null;
+  });
 
   /**
    * Destino del logo del header. Depende SOLO de la ruta actual para ser

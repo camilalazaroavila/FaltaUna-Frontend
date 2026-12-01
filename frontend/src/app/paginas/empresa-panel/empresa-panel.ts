@@ -48,12 +48,6 @@ export class EmpresaPanel {
       urlIcono: urlIconoAlbum,
     },
     {
-      id: 'descuentos',
-      nombre: 'Descuentos (próximamente)',
-      icono: 'phosphorTagFill',
-      deshabilitado: true,
-    },
-    {
       id: 'empleado',
       nombre: 'Empleados',
       ruta: '/empresa/panel/empleados',

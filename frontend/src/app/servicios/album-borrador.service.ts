@@ -22,7 +22,8 @@ export class AlbumBorrador {
   readonly logo = signal<File | null>(null);
   readonly fotoLocal = signal<File | null>(null);
 
-  // Paso 3 · Tu primer álbum (cartas y rarezas)
+  // Paso 3 · Tu primer álbum (nombre, cartas y rarezas)
+  readonly nombreAlbum = signal('');
   readonly imagenes = signal<(File | null)[]>([]);
   readonly rarezas = signal<RarezaCarta[]>([]);
   readonly nombresCartas = signal<string[]>([]);
@@ -79,6 +80,7 @@ export class AlbumBorrador {
     this.categoriaNombre.set('');
     this.logo.set(null);
     this.fotoLocal.set(null);
+    this.nombreAlbum.set('');
     this.imagenes.set([]);
     this.rarezas.set([]);
     this.nombresCartas.set([]);

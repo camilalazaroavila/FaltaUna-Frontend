@@ -26,9 +26,9 @@
   </section>
 
   <div
-    class="mt-4 flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-4 text-center transition-colors sm:flex-row sm:justify-between sm:text-left"
+    class="mt-4 flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-4 text-center backdrop-blur-xs transition-colors sm:flex-row sm:justify-between sm:text-left"
     [style.border-color]="arrastrandoImagenes() ? '#584462' : '#9aa9aa'"
-    [style.background-color]="arrastrandoImagenes() ? '#f3eff5' : 'transparent'"
+    [style.background-color]="arrastrandoImagenes() ? '#f3eff5' : 'rgba(255, 255, 255, 0.72)'"
     (dragover)="alArrastrarImagenes($event)"
     (dragleave)="alSalirZonaImagenes($event)"
     (drop)="alSoltarImagenes($event)"
@@ -145,15 +145,38 @@
     }
   </section>
 
-  <!-- Botón Siguiente Paso -->
-  <div class="mt-6 2xl:mt-8 flex justify-end">
-    <button
-      type="button"
-      class="inline-flex items-center gap-2 rounded-full bg-[#0D2E33] hover:bg-[#15464d] px-8 py-3.5 font-titulo text-sm sm:text-base uppercase tracking-wider text-white shadow-md transition-all duration-200 cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
-      (click)="siguiente()"
-    >
-      <span>SIGUIENTE PASO</span>
-      <span class="text-lg">→</span>
-    </button>
+  <!-- Nombre del álbum + Botón Siguiente Paso -->
+  <div class="mt-6 2xl:mt-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div class="w-full sm:max-w-md">
+      <label
+        for="nombreAlbum"
+        class="block font-cuerpo text-xs sm:text-sm 2xl:text-xl font-bold text-white mb-1 2xl:mb-2"
+      >
+        Nombre del álbum <span class="text-rose-300">*</span>
+      </label>
+      <input
+        id="nombreAlbum"
+        name="nombreAlbum"
+        type="text"
+        class="block w-full rounded-full sm:rounded-2xl border-2 border-[#122B2E] bg-white px-3.5 py-1.5 sm:py-2 2xl:py-3.5 font-cuerpo text-xs sm:text-sm 2xl:text-base text-[#122B2E] focus:outline-none focus:ring-2 focus:ring-[#584462] shadow-xs"
+        [class.!border-rose-500]="intentado() && !borrador.nombreAlbum().trim()"
+        [ngModel]="borrador.nombreAlbum()"
+        (ngModelChange)="borrador.nombreAlbum.set($event)"
+        maxlength="100"
+        placeholder="Ej: Colección Verano"
+        required
+      />
+    </div>
+
+    <div class="flex justify-end shrink-0">
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-full bg-[#0D2E33] hover:bg-[#15464d] px-8 py-3.5 font-titulo text-sm sm:text-base uppercase tracking-wider text-white shadow-md transition-all duration-200 cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
+        (click)="siguiente()"
+      >
+        <span>SIGUIENTE PASO</span>
+        <span class="text-lg">→</span>
+      </button>
+    </div>
   </div>
 </main>
