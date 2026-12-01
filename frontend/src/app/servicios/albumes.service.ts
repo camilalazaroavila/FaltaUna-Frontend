@@ -171,6 +171,7 @@ export class AlbumesService {
   private formularioDatos(d: DatosBorradorAlbum): FormData {
     const form = new FormData();
     form.append('NombreMarca', d.nombreMarca);
+    if (d.nombreColeccion) form.append('NombreColeccion', d.nombreColeccion);
     form.append('DescripcionMarca', d.descripcion);
     form.append('EmailContacto', d.emailContacto);
     form.append('RedesSociales', `${d.redSocial}: ${d.usuarioRedSocial}`);

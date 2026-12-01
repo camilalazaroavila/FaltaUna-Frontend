@@ -1,8 +1,8 @@
-import { inject } from "@angular/core";
-import { CanActivateFn, Router, UrlTree } from "@angular/router";
-import { Observable, catchError, map, of } from "rxjs";
-import { AlbumesService } from "@servicios/albumes.service";
-import { SuscripcionEstado } from "@servicios/suscripcion-estado.service";
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
+import { Observable, catchError, map, of } from 'rxjs';
+import { AlbumesService } from '@servicios/albumes.service';
+import { SuscripcionEstado } from '@servicios/suscripcion-estado.service';
 
 /** Deja ver "Elegí tu plan" solo a la empresa que todavía no terminó el alta. */
 export const empresaSinAltaGuard: CanActivateFn = (): Observable<
@@ -12,7 +12,7 @@ export const empresaSinAltaGuard: CanActivateFn = (): Observable<
     const estado = inject(SuscripcionEstado);
     const router = inject(Router);
 
-    const alPanel = () => router.createUrlTree(["/empresa/panel/estadisticas"]);
+    const alPanel = () => router.createUrlTree(['/empresa/panel/estadisticas']);
 
     return albumes.obtenerMisAlbumes().pipe(
         map((lista) => {

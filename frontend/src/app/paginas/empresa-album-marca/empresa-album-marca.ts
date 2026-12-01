@@ -38,6 +38,11 @@ interface CategoriaOpcion {
       display: block;
       overflow-x: hidden;
     }
+    @media (min-width: 1280px) and (max-width: 1439px) {
+      .paso-marca-accion {
+        margin-top: 1.75rem;
+      }
+    }
     @media (min-width: 1440px) {
       :host {
         max-height: calc(100vh - 100px);

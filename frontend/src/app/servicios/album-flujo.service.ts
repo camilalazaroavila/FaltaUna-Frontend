@@ -79,6 +79,7 @@ export class AlbumFlujo {
 
     const datos: DatosBorradorAlbum = {
       nombreMarca: b.nombreMarca().trim(),
+      nombreColeccion: b.nombreAlbum().trim() || undefined,
       descripcion: b.descripcion().trim(),
       emailContacto: b.emailContacto().trim(),
       redSocial: b.redSocial(),

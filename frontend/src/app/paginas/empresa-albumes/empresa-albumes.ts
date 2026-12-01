@@ -6,27 +6,27 @@ import {
   computed,
   inject,
   signal,
-} from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { filter } from "rxjs";
-import { NavigationEnd, Router, RouterLink } from "@angular/router";
-import { NgIcon } from "@ng-icons/core";
-import { CartaComponent } from "@compartidos/componentes/cartas/carta/carta";
-import { TarjetaAlbum } from "@compartidos/componentes/cartas/tarjeta-album/tarjeta-album";
-import { TarjetaKpi } from "@compartidos/componentes/empresa/tarjeta-kpi/tarjeta-kpi";
-import { Esqueleto } from "@compartidos/componentes/feedback/esqueleto/esqueleto";
-import type { Carta, RarezaCarta } from "@modelos/carta.model";
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { NgIcon } from '@ng-icons/core';
+import { CartaComponent } from '@compartidos/componentes/cartas/carta/carta';
+import { TarjetaAlbum } from '@compartidos/componentes/cartas/tarjeta-album/tarjeta-album';
+import { TarjetaKpi } from '@compartidos/componentes/empresa/tarjeta-kpi/tarjeta-kpi';
+import { Esqueleto } from '@compartidos/componentes/feedback/esqueleto/esqueleto';
+import type { Carta, RarezaCarta } from '@modelos/carta.model';
 import {
   categoriaCartaDesdeNombre,
   ETIQUETA_RAREZA,
   rarezaDesdeNombre,
-} from "@modelos/carta.model";
-import { PLANES, type Plan } from "@modelos/plan.model";
-import { AlbumBorrador } from "@servicios/album-borrador.service";
-import { AlbumesService } from "@servicios/albumes.service";
-import { PagosService } from "@servicios/pagos.service";
-import { SuscripcionEstado } from "@servicios/suscripcion-estado.service";
-import { AlbumRespuesta } from "@modelos/album.model";
+} from '@modelos/carta.model';
+import { PLANES, type Plan } from '@modelos/plan.model';
+import { AlbumBorrador } from '@servicios/album-borrador.service';
+import { AlbumesService } from '@servicios/albumes.service';
+import { PagosService } from '@servicios/pagos.service';
+import { SuscripcionEstado } from '@servicios/suscripcion-estado.service';
+import { AlbumRespuesta } from '@modelos/album.model';
 import {
   ORDEN_RAREZA,
   RAREZAS_ORDENADAS,
@@ -246,7 +246,7 @@ export class EmpresaAlbumes implements OnInit {
 
   /** Nombre de la marca para el encabezado de la grilla de álbumes. */
   protected readonly nombreMarca = computed(
-    () => this.albumes()[0]?.marcaNombre ?? '',
+    () => this.albumes()[0]?.marcaNombre || this.estadisticasGenerales()?.nombreMarca || '',
   );
 
   protected readonly albumActivo = signal<string | null>(null);

@@ -318,6 +318,12 @@ export class EmpresaAlbumCartas {
   }
 
   protected siguiente(): void {
+    if (!this.borrador.nombreAlbum().trim()) {
+      this.intentado.set(true);
+      toast.error('Ingresá el nombre de tu álbum.');
+      return;
+    }
+
     if (this.cantidadSubidas() < this.minimo) {
       toast.error(
         `Subí al menos ${this.minimo} imágenes para tu álbum (podés subir hasta ${this.cantidad()}).`,

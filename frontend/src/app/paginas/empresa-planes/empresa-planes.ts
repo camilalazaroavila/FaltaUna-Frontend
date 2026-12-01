@@ -18,6 +18,15 @@ import { TarjetaPlan } from '@compartidos/componentes/empresa/tarjeta-plan/tarje
   standalone: true,
   imports: [EncabezadoPaso, TarjetaPlan],
   templateUrl: './empresa-planes.html',
+  styles: [`
+    @media (min-width: 1280px) and (max-width: 1439px) {
+      .grilla-planes-alta {
+        max-width: 72rem;
+        gap: 1.75rem;
+        margin-top: 1.25rem;
+      }
+    }
+  `],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmpresaPlanes {

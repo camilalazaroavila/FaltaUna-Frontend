@@ -202,9 +202,11 @@
   <!-- ===================== GRILLA DE ÁLBUMES ===================== -->
   <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
     <div>
+      @if (nombreMarca()) {
       <p class="font-interfaz text-xs font-bold tracking-[0.18em] text-marca-secundaria uppercase">
-        Panel de empresa
+        {{ nombreMarca() }}
       </p>
+      }
       <div class="mt-1 flex flex-wrap items-center gap-3">
         <h1
           class="font-titulo font-black text-4xl sm:text-5xl uppercase tracking-wider text-[#584462]"

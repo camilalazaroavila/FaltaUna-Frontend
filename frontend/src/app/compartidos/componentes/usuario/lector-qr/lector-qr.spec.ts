@@ -67,6 +67,14 @@ async function tocarEscanear(fixture: Fixture, espera = 20): Promise<void> {
     fixture.detectChanges();
 }
 
+async function esperarLectura(fixture: Fixture, leidos: string[], limiteMs = 2000): Promise<void> {
+    const fin = Date.now() + limiteMs;
+    while (leidos.length === 0 && Date.now() < fin) {
+        await esperar(25);
+    }
+    fixture.detectChanges();
+}
+
 function escucharLecturas(fixture: Fixture): string[] {
     const leidos: string[] = [];
     fixture.componentInstance.leido.subscribe((contenido) => leidos.push(contenido));
@@ -148,7 +156,8 @@ describe('LectorQr', () => {
         const fixture = crear();
         const leidos = escucharLecturas(fixture);
 
-        await tocarEscanear(fixture, 320);
+        await tocarEscanear(fixture);
+        await esperarLectura(fixture, leidos);
 
         expect(detect).toHaveBeenCalledTimes(2);
         expect(leidos).toEqual(['SEGUNDO-INTENTO']);
@@ -163,7 +172,8 @@ describe('LectorQr', () => {
         const fixture = crear();
         const leidos = escucharLecturas(fixture);
 
-        await tocarEscanear(fixture, 320);
+        await tocarEscanear(fixture);
+        await esperarLectura(fixture, leidos);
 
         expect(leidos).toEqual(['DESPUES-DEL-ERROR']);
     });
@@ -176,6 +186,7 @@ describe('LectorQr', () => {
         const leidos = escucharLecturas(fixture);
 
         await tocarEscanear(fixture);
+        await esperarLectura(fixture, leidos);
 
         expect(leidos).toEqual(['FALTAUNA:SOBRE:EN-IPHONE']);
         expect(jsQRMock).toHaveBeenCalledWith(expect.any(Uint8ClampedArray), 640, 480, {
@@ -192,7 +203,8 @@ describe('LectorQr', () => {
         const fixture = crear();
         const leidos = escucharLecturas(fixture);
 
-        await tocarEscanear(fixture, 320);
+        await tocarEscanear(fixture);
+        await esperarLectura(fixture, leidos);
 
         expect(jsQRMock).toHaveBeenCalledTimes(2);
         expect(leidos).toEqual(['SEGUNDO-CUADRO']);
@@ -206,7 +218,8 @@ describe('LectorQr', () => {
         const fixture = crear();
         const leidos = escucharLecturas(fixture);
 
-        await tocarEscanear(fixture, 320);
+        await tocarEscanear(fixture);
+        await esperarLectura(fixture, leidos);
 
         expect(jsQRMock).toHaveBeenCalledTimes(1);
         expect(leidos).toEqual(['YA-HAY-IMAGEN']);
@@ -231,7 +244,8 @@ describe('LectorQr', () => {
         const fixture = crear();
         const leidos = escucharLecturas(fixture);
 
-        await tocarEscanear(fixture, 320);
+        await tocarEscanear(fixture);
+        await esperarLectura(fixture, leidos);
 
         expect(jsQRMock).toHaveBeenCalledTimes(1);
         expect(leidos).toEqual(['RECUPERADO']);

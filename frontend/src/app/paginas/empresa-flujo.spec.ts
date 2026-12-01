@@ -19,6 +19,7 @@ describe('Flujo de alta de empresa (5 pasos - Given-When-Then)', () => {
     redirigirACheckout: jest.Mock;
   };
   let albumesMock: {
+    obtenerMisAlbumes: jest.Mock;
     obtenerCategorias: jest.Mock;
     guardarMarca: jest.Mock;
     crearBorrador: jest.Mock;
@@ -42,6 +43,7 @@ describe('Flujo de alta de empresa (5 pasos - Given-When-Then)', () => {
     };
 
     albumesMock = {
+      obtenerMisAlbumes: jest.fn().mockReturnValue(of([])),
       obtenerCategorias: jest.fn().mockReturnValue(
         of([
           { id: 1, nombre: 'Comida' },
